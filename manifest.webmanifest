@@ -1,0 +1,16 @@
+{
+ "name": "Raporin · Nilai & Rapor",
+ "short_name": "Raporin",
+ "description": "Rekap nilai, deskripsi capaian otomatis, salin ke e-Rapor, dan cetak rapor. Offline. Oleh ARTU Education.",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F3F7FD",
+ "theme_color": "#1E6BFF",
+ "icons": [
+  {"src": "icon-192.png","sizes": "192x192","type": "image/png","purpose": "any"},
+  {"src": "icon-512.png","sizes": "512x512","type": "image/png","purpose": "any"}
+ ]
+}
