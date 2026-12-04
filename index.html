@@ -210,6 +210,7 @@ table.t td.ds .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient
 #sS,#cS{flex:1 1 160px;min-width:0}
 #upd{position:fixed;left:12px;right:12px;top:12px;z-index:1300;max-width:520px;margin:0 auto;background:var(--cov);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;border-left:3px solid var(--rib)}
 #upd button{background:var(--rib);color:#1B1206;flex:none}
+td.trT{background:#E5F2EA;color:var(--ok);font-weight:700;text-align:center}td.trR{background:#FBE9E4;color:var(--bad);font-weight:700;text-align:center}
 #printArea{display:none}
 /* ===== RAPOR ===== */
 .rp-page{width:210mm;min-height:297mm;background:#fff;color:#000;padding:10mm 13mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.3;position:relative}
@@ -570,9 +571,14 @@ function katrol(o,x){var k=o.kt;if(!k||x==null)return x;var y=x;
  if(k.m==='poin')y=x+(+k.p||0);else if(k.m==='faktor')y=x*(+k.p||1);else if(k.m==='akar')y=10*Math.sqrt(Math.max(0,x));else if(k.m==='bawah'){var lo=+k.lo,hi=+k.hi,p=+k.p;y=hi>lo?p+(x-lo)*(hi-p)/(hi-lo):Math.max(x,p)}
  return Math.min(100,Math.max(x,y))}
 /* hasil: {raw,fin,t:[skor TP],pk:{p:pengetahuan,k:keterampilan},lang} */
+/* olah nilai sumatif TP (Panduan Pembelajaran & Asesmen 2025): r = rata-rata, b = pembobotan per TP, p = persentase TP tercapai */
+function tpOlah(o,t){var m=o.ot||'r';
+ if(m==='p'){var k=kktpOf(o),n=0,ok=0;for(var i=0;i<t.length;i++)if(t[i]!=null){n++;if(t[i]>=k)ok++}return n?ok/n*100:null}
+ if(m==='b'){var w=o.tb||[],s=0,ws=0;for(var j=0;j<t.length;j++){if(t[j]==null)continue;var wi=+w[j];if(!(wi>0))continue;s+=t[j]*wi;ws+=wi}if(ws)return s/ws}
+ return avg(t)}
 function calc(o,sid){var v=o.v[sid]||{},c=o.kom,b=o.b,res={raw:null,fin:null,t:[],ket:null};
  var nt=c.T?o.tp.length:0;for(var i=0;i<nt;i++)res.t.push(num((v.t||[])[i]));
- var g={F:c.F?avg((v.f||[]).slice(0,c.F).map(num)):null,T:nt?avg(res.t):null,S:c.S?num(v.s):null,A:c.A?num(v.a):null,P:c.P?avg((v.p||[]).slice(0,c.P).map(num)):null};
+ var g={F:c.F?avg((v.f||[]).slice(0,c.F).map(num)):null,T:nt?tpOlah(o,res.t):null,S:c.S?num(v.s):null,A:c.A?num(v.a):null,P:c.P?avg((v.p||[]).slice(0,c.P).map(num)):null};
  var keys=D.set.mode==='pk'?['F','T','S','A']:['F','T','S','A','P'],s=0,w=0;
  keys.forEach(function(q){if(g[q]!=null&&+b[q]>0){s+=g[q]*b[q];w+=+b[q]}});
  if(!w){var any=keys.map(function(q){return g[q]}).filter(function(x){return x!=null});if(any.length)res.raw=avg(any)}else res.raw=s/w;
@@ -580,25 +586,25 @@ function calc(o,sid){var v=o.v[sid]||{},c=o.kom,b=o.b,res={raw:null,fin:null,t:[
  if(res.raw!=null){var f=katrol(o,res.raw);res.fin=D.set.bulat?Math.round(f):r1(f)}
  if(D.set.mode==='pk'&&g.P!=null)res.ket=D.set.bulat?Math.round(g.P):r1(g.P);
  return res}
-function desc(o,mp,sw,r){if(o.ds[sw.id])return o.ds[sw.id];if(r.fin==null)return'';
+function descParts(o,mp,sw,r,eR){var res={hi:'',lo:'',T:[],R:[]};if(r.fin==null)return res;
  var k=kktpOf(o),S=sapaan(sw),T=D.set.t,tp=o.tp,bk=D.set.bank&&!(mp.ag&&agG(sw.ag))?BANKM[bankKey(mp.n)]:null,n=+D.set.nTP||1;
  var pairs=[];r.t.forEach(function(x,i){if(x!=null&&tp[i])pairs.push([i,x])});
  function bankS(i,lv){if(!bk||n!==1)return null;var e=bk[tp[i]];var s=e&&e[LV[lv]];if(!s)return null;return S?s.replace(/^Ananda/,S):uc1(s.replace(/^Ananda\s*/,''))}
  function one(idx,lv,low){var b=bankS(idx[0],lv);if(b&&!low)return b;var tps=joinID(idx.map(function(i){return lc1(tp[i])}));return fill(low?T.L:T[lv],S,tps)}
  if(!pairs.length){ /* nilai langsung / tanpa skor TP */
-  if(!tp.length){var lv=lvOf(r.fin,k);return fill(T[lv],S,'seluruh materi pada semester ini')}
-  var lv2=lvOf(r.fin,k),idx=[];for(var i=0;i<Math.min(tp.length,n+1);i++)idx.push(i);
-  if(lv2==='SB'||lv2==='B')return one(idx.slice(0,Math.max(1,n)),lv2)+(tp.length>idx.length?'':'');
-  return one(idx.slice(0,Math.max(1,n)),lv2)}
+  var lv=lvOf(r.fin,k);if(!tp.length){res.hi=fill(T[lv],S,'seluruh materi pada semester ini');return res}
+  var idx=[];for(var i=0;i<Math.min(tp.length,Math.max(1,n));i++)idx.push(i);
+  res.hi=one(idx,lv);if(lv==='SB'||lv==='B')res.T=idx;else res.R=idx;return res}
  pairs.sort(function(a,b){return b[1]-a[1]||a[0]-b[0]});
- var hi=pairs.filter(function(p){return p[1]>=k}).slice(0,n),out=[];
- if(hi.length)out.push(one(hi.map(function(p){return p[0]}),lvOf(hi[0][1],k)));
+ var hi=pairs.filter(function(p){return p[1]>=k}).slice(0,n);
+ if(hi.length){res.T=hi.map(function(p){return p[0]});res.hi=one(res.T,lvOf(hi[0][1],k))}
  var rest=pairs.filter(function(p){return hi.indexOf(p)<0});
  var lowB=rest.filter(function(p){return p[1]<k}).reverse().slice(0,n);
- if(lowB.length)out.push(one(lowB.map(function(p){return p[0]}),lvOf(lowB[0][1],k)));
- else if(D.set.lowAlways&&rest.length){var l=rest.slice(-1);out.push(one([l[0][0]],'B',true))}
- if(!out.length&&pairs.length)out.push(one([pairs[0][0]],lvOf(pairs[0][1],k)));
- return out.join(' ')}
+ if(lowB.length){res.R=lowB.map(function(p){return p[0]});res.lo=one(res.R,lvOf(lowB[0][1],k))}
+ else if((D.set.lowAlways||eR)&&rest.length){var l=rest.slice(-1);res.R=[l[0][0]];res.lo=one(res.R,'B',true)}
+ if(!res.T.length&&(eR||!res.lo)){var top=pairs.filter(function(p){return res.R.indexOf(p[0])<0})[0]||(!res.lo&&pairs[0]);if(top){res.T=[top[0]];res.hi=one(res.T,lvOf(top[1],k))}}
+ return res}
+function desc(o,mp,sw,r){if(o.ds[sw.id])return o.ds[sw.id];var p=descParts(o,mp,sw,r);return[p.hi,p.lo].filter(Boolean).join(' ')}
 function tpInfo(o,r){var k=kktpOf(o),hi=[],lo=[];r.t.forEach(function(x,i){if(x==null)return;(x>=k?hi:lo).push(i+1)});return{hi:hi,lo:lo}}
 /* ringkasan satu siswa: semua mapel */
 function siswaNilai(kel,sw){return kel.mp.map(function(mid){var mp=M(mid),o=NLS(kel.id,mid,sw),r=calc(o,sw.id);return{mp:mp,o:o,r:r}})}
@@ -724,8 +730,9 @@ R.mapel=function(el){var k=curK();if(!k){el.innerHTML='<div class="card"><div cl
  if(m){var GV=grpView(k,m),o=GV.o,c=o.kom;
   h+='<div class="card" id="cKom"><h2>'+esc(m.ag?mpNamaG(m,GV.g):m.n)+' · kelas '+esc(k.n)+'</h2>'+(m.ag?'<p class="note" style="margin:6px 0 12px">Mapel agama: TP, komponen, guru, dan nilai diatur <b>per agama</b>. '+(GV.multi?'Ganti agama lewat pilihan <b>Agama siswa</b> di atas. ':'')+'Di rapor, tiap siswa otomatis mendapat mapel sesuai agamanya.</p>':'')+'<div class="grid g3"><div><label>Nama mapel</label><input data-mf="n" value="'+esc(m.n)+'"></div><div><label>Singkatan (leger)</label><input data-mf="s" value="'+esc(m.s)+'"></div><div><label>Kelompok</label><select data-mf="kel">'+Object.keys(KELOMPOK).map(function(x){return'<option value="'+x+'"'+(m.kel===x?' selected':'')+'>'+KELOMPOK[x]+'</option>'}).join('')+'</select></div><div><label>Guru mapel</label><input data-of="g" value="'+esc(o.g)+'"></div><div><label>KKTP (kosong = '+D.set.kktp+')</label><input data-of="kktp" inputmode="decimal" value="'+esc(o.kktp)+'"></div></div>'+
   '<h3>Komponen nilai & bobot</h3><p class="hint" style="margin-top:0">Nyalakan yang dipakai sekolah Anda. Bobot 0 = tidak dihitung. Nilai akhir = rata-rata berbobot dari komponen yang terisi.</p><div class="tw" style="max-height:none"><table class="t"><tr><th>Komponen</th><th>Dipakai</th><th>Jumlah kolom</th><th>Bobot</th></tr>'+
-  [['F','Formatif (tugas/kuis harian)',1],['T','Sumatif per TP / lingkup materi',0],['S','STS (tengah semester)',0],['A','SAS (akhir semester)',0],['P','Praktik / keterampilan / proyek',1]].map(function(q){var on=q[0]==='T'||q[0]==='S'||q[0]==='A'?!!c[q[0]]:c[q[0]]>0;return'<tr><td class="l">'+q[1]+'</td><td><input type="checkbox" data-kom="'+q[0]+'"'+(on?' checked':'')+'></td><td>'+(q[2]?'<input data-komn="'+q[0]+'" inputmode="numeric" value="'+(c[q[0]]||'')+'" style="width:60px">':q[0]==='T'?'= jumlah TP ('+o.tp.length+')':'1')+'</td><td><input data-bb="'+q[0]+'" inputmode="decimal" value="'+(o.b[q[0]]||0)+'" style="width:70px"></td></tr>'}).join('')+'</table></div>'+
-  '<h3>Tujuan Pembelajaran (TP) / lingkup materi</h3><p class="hint" style="margin-top:0">Satu TP per baris, tulis singkat diawali kata kerja (mis. "menjelaskan rukun iman"). Dipakai untuk deskripsi capaian otomatis.</p><textarea id="tpA" rows="6">'+esc(o.tp.join('\n'))+'</textarea><div class="row" style="margin-top:8px"><button class="g" id="bBankTP">Ambil dari Bank Deskripsi</button><button class="g" id="bCopyCfg">Salin pengaturan ini ke kelas lain</button><span class="sp"></span><button class="d s" id="bDelM">Hapus mapel dari semua kelas</button></div></div>'}
+  [['F','Formatif (tugas/kuis harian) <small class="hint" style="display:block">Untuk umpan balik; Panduan Asesmen 2025: tidak untuk menentukan nilai rapor. Biarkan bobot 0.</small>',1],['T','Sumatif per TP / lingkup materi',0],['S','STS (tengah semester)',0],['A','SAS (akhir semester)',0],['P','Praktik / keterampilan / proyek',1]].map(function(q){var on=q[0]==='T'||q[0]==='S'||q[0]==='A'?!!c[q[0]]:c[q[0]]>0;return'<tr><td class="l">'+q[1]+'</td><td><input type="checkbox" data-kom="'+q[0]+'"'+(on?' checked':'')+'></td><td>'+(q[2]?'<input data-komn="'+q[0]+'" inputmode="numeric" value="'+(c[q[0]]||'')+'" style="width:60px">':q[0]==='T'?'= jumlah TP ('+o.tp.length+')':'1')+'</td><td><input data-bb="'+q[0]+'" inputmode="decimal" value="'+(o.b[q[0]]||0)+'" style="width:70px"></td></tr>'}).join('')+'</table></div>'+
+  (c.T?'<h3>Cara olah nilai sumatif TP</h3><div class="grid g3"><div><select id="otS"><option value="r"'+((o.ot||'r')==='r'?' selected':'')+'>Rata-rata (TP saling lepas)</option><option value="b"'+(o.ot==='b'?' selected':'')+'>Pembobotan per TP (TP berjenjang)</option><option value="p"'+(o.ot==='p'?' selected':'')+'>Persentase TP tercapai (≥ KKTP)</option></select></div>'+(o.ot==='b'?'<div style="grid-column:span 2"><input id="tbI" placeholder="Bobot per TP, urut, pisahkan koma. Mis. 20, 20, 20, 40" value="'+esc((o.tb||[]).join(', '))+'"></div>':'')+'</div><p class="hint">Tiga opsi pengolahan sesuai Panduan Pembelajaran dan Asesmen 2025. Persentase: (jumlah TP ≥ KKTP ÷ TP yang dinilai) × 100.</p>':'')+
+  '<h3>Tujuan Pembelajaran (TP) / lingkup materi</h3><p class="hint" style="margin-top:0">Satu TP per baris, jumlahnya tidak dibatasi. Tulis diawali huruf kecil dan kata kerja, tanpa "Peserta didik dapat" (mis. "menjelaskan rukun iman"), sama seperti di e-Rapor. Dipakai untuk deskripsi capaian otomatis.</p><textarea id="tpA" rows="6">'+esc(o.tp.join('\n'))+'</textarea><div class="row" style="margin-top:8px"><button class="g" id="bBankTP">Ambil dari Bank Deskripsi</button><button class="g" id="bCopyCfg">Salin pengaturan ini ke kelas lain</button><span class="sp"></span><button class="d s" id="bDelM">Hapus mapel dari semua kelas</button></div></div>'}
  el.innerHTML=h;
  $('#mpC',el).onchange=function(e){var id=e.target.dataset.mp;if(!id)return;var i=k.mp.indexOf(id);if(e.target.checked&&i<0)k.mp.push(id);if(!e.target.checked&&i>=0)k.mp.splice(i,1);save();ctxRender('mapel');rerender()};
  $('#bAddM',el).onclick=function(){var n=$('#nmN').value.trim();if(!n)return toast('Isi nama mapel');var x={id:uid(),n:n,s:n.slice(0,10),kel:$('#nmK').value,ag:0};D.mapel.push(x);k.mp.push(x.id);D.ui.m=x.id;save();rerender()};
@@ -736,15 +743,16 @@ R.mapel=function(el){var k=curK();if(!k){el.innerHTML='<div class="card"><div cl
   else if(d.of){o[d.of]=t.value;save()}
   else if(d.komn){o.kom[d.komn]=Math.min(20,Math.max(0,parseInt(t.value)||0));save()}
   else if(d.bb){o.b[d.bb]=num(t.value)||0;save()}
+  else if(t.id==='tbI'){o.tb=t.value.split(/[;,\s]+/).map(num).filter(function(x){return x!=null});save()}
   else if(t.id==='tpA'){o.tp=t.value.split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);save()}});
- $('#cKom',el).addEventListener('change',function(e){var t=e.target,q=t.dataset.kom;if(t.dataset.mf==='kel'){m.kel=t.value;save()}if(!q)return;
+ $('#cKom',el).addEventListener('change',function(e){var t=e.target,q=t.dataset.kom;if(t.id==='otS'){o.ot=t.value;save();rerender();return}if(t.dataset.mf==='kel'){m.kel=t.value;save()}if(!q)return;
   if(q==='T'||q==='S'||q==='A'){o.kom[q]=t.checked?1:0}else{o.kom[q]=t.checked?Math.max(1,o.kom[q]||2):0}
-  if(t.checked&&!+o.b[q])o.b[q]=q==='A'||q==='T'?50:20;if(!t.checked)o.b[q]=0;save();rerender()});
+  if(t.checked&&!+o.b[q]&&q!=='F')o.b[q]=q==='A'||q==='T'?50:20;if(!t.checked)o.b[q]=0;save();rerender()});
  $('#bBankTP',el).onclick=function(){var bk=m.ag&&grpView(k,m).g?null:BANKM[bankKey(m.n)];if(!bk)return ask({title:'Belum ada di bank',html:'<p>Bank Deskripsi Rapor ARTU berisi 8 mapel SD/MI. Untuk mapel ini, ketik TP sendiri sesuai modul ajar Anda.</p>',btns:[{t:'Mengerti',cls:'ag-next'}]});
   ask({title:'Pilih TP dari Bank Deskripsi',html:'<div class="chips" style="display:grid">'+Object.keys(bk).map(function(t){return'<label><input type="checkbox" value="'+esc(t)+'"'+(o.tp.indexOf(t)>=0?' checked':'')+'>'+esc(t)+'</label>'}).join('')+'</div>',btns:[{t:'Batal'},{t:'Pakai TP terpilih',cls:'ag-next',fn:function(){o.tp=$$('input:checked',box).map(function(i){return i.value});save();rerender()}}]});
   var box=$('.ag-box')};
  $('#bCopyCfg',el).onclick=function(){var others=D.kelas.filter(function(x){return x!==k&&x.mp.indexOf(m.id)>=0});if(!others.length)return toast('Tidak ada kelas lain dengan mapel ini');
-  confirmX('Salin pengaturan?','TP, komponen, bobot, dan KKTP '+esc(m.n)+' disalin ke: '+others.map(function(x){return esc(x.n)}).join(', ')+'. Nilai tidak berubah.','Salin',function(){others.forEach(function(x){var t=NLG(x.id,m.id,grpView(k,m).g);t.tp=o.tp.slice();t.kom=JSON.parse(JSON.stringify(o.kom));t.b=JSON.parse(JSON.stringify(o.b));t.kktp=o.kktp});save();toast('Disalin ke '+others.length+' kelas')})};
+  confirmX('Salin pengaturan?','TP, komponen, bobot, dan KKTP '+esc(m.n)+' disalin ke: '+others.map(function(x){return esc(x.n)}).join(', ')+'. Nilai tidak berubah.','Salin',function(){others.forEach(function(x){var t=NLG(x.id,m.id,grpView(k,m).g);t.tp=o.tp.slice();t.kom=JSON.parse(JSON.stringify(o.kom));t.b=JSON.parse(JSON.stringify(o.b));t.kktp=o.kktp;t.ot=o.ot;t.tb=(o.tb||[]).slice()});save();toast('Disalin ke '+others.length+' kelas')})};
  $('#bDelM',el).onclick=function(){confirmX('Hapus mapel '+esc(m.n)+'?','Mapel dan semua nilainya di semua kelas akan dihapus.','Hapus',function(){D.mapel.splice(D.mapel.indexOf(m),1);D.kelas.forEach(function(x){var i=x.mp.indexOf(m.id);if(i>=0)x.mp.splice(i,1)});for(var key in D.nl)if(key.split('|')[1]===m.id)delete D.nl[key];save();rerender()})}};
 /* ===== UI: input nilai, data lain, salin e-rapor, leger ===== */
 function needKM(el,needM){var k=curK();if(!k){el.innerHTML='<div class="card"><div class="note">Belum ada kelas. Buat di menu <b>Kelas & Siswa</b> atau tekan <b>Tampilkan contoh</b> di menu Mulai.</div></div>';return null}
@@ -869,13 +877,26 @@ function xgrid(k,cols){var box=$('#lG'),p=PG.lain;if(p*PER>=k.sw.length)p=PG.lai
   $('.ag-box .bk-list').onclick=function(ev){var d=ev.target.closest('[data-t]');if(!d)return;ta.value=(ta.value?ta.value+' ':'')+d.dataset.t.replace(/Ananda/g,S);sx(X(k.id,sid),'c',ta.value);save();d.style.background='#d8f0e4'}}}
 
 /* ---------- SALIN KE E-RAPOR ---------- */
-var SM='mapel',SI=0;
+var SM='mapel',SI=0;var ERAZ=true;
 function copyText(t){function fb(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{a.setSelectionRange(0,t.length)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},function(){return fb()});return Promise.resolve(fb())}
 function cpEl(el,t){copyText(t).then(function(ok){if(ok===false)return toast('Gagal menyalin. Tekan lama lalu pilih Salin.');el.classList.add('copied');toast('Tersalin ✓',1200);setTimeout(function(){el.classList.remove('copied')},1500)})}
-R.salin=function(el){var k=needKM(el,1);if(!k)return;var m=curM(),GV=grpView(k,m),o=GV.o,pk=D.set.mode==='pk';var kAll=k;if(SM==='mapel')k=GV.k;
- var h='<div class="card" id="cSal"><div class="subtabs"><button data-sm="mapel" class="'+(SM==='mapel'?'on':'')+'">Per mapel (satu kolom)</button><button data-sm="siswa" class="'+(SM==='siswa'?'on':'')+'">Per siswa (semua mapel)</button></div>';
- if(SM==='mapel'){var rows=k.sw.map(function(s,i){var r=calc(o,s.id),ti=tpInfo(o,r);return{i:i+1,s:s,r:r,d:desc(o,m,s,r),hi:ti.hi.join(', '),lo:ti.lo.join(', ')}});
+R.salin=function(el){var k=needKM(el,1);if(!k)return;var m=curM(),GV=grpView(k,m),o=GV.o,pk=D.set.mode==='pk';var kAll=k;if(SM!=='siswa')k=GV.k;
+ var h='<div class="card" id="cSal"><div class="subtabs"><button data-sm="mapel" class="'+(SM==='mapel'?'on':'')+'">Per mapel (satu kolom)</button><button data-sm="siswa" class="'+(SM==='siswa'?'on':'')+'">Per siswa (semua mapel)</button><button data-sm="er" class="'+(SM==='er'?'on':'')+'">Format e-Rapor SD (T/R)</button></div>';
+ if(SM==='er'){var nT=o.tp.length,sws=k.sw.slice();if(ERAZ)sws.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'id')});
+  var rows=sws.map(function(s,i){var r=calc(o,s.id),p=descParts(o,m,s,r,1),man=!!o.ds[s.id],tr=[];for(var j=0;j<nT;j++)tr.push(p.T.indexOf(j)>=0?'T':p.R.indexOf(j)>=0?'R':'');return{i:i+1,s:s,r:r,tr:tr,hi:man?o.ds[s.id]:p.hi,lo:man?'':p.lo,man:man}});
+  h+='<p class="sub">Mengikuti tampilan e-Rapor SD 2025.1: nilai rapor 0-100, <b>TP yang dicapai optimal (T)</b>, <b>TP yang perlu peningkatan (R)</b>, serta deskripsi capaian tertinggi dan terendah.</p>'+
+  (nT?'':'<div class="note warn">Mapel ini belum punya TP. Isi TP di menu Mapel &amp; TP agar kolom T/R muncul.</div>')+
+  '<div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="erAZ"'+(ERAZ?' checked':'')+'> Urut abjad nama (seperti e-Rapor)</label><span class="sp"></span><button class="s n" data-ce="na">Salin kolom Nilai</button>'+(nT?'<button class="s n" data-ce="tr">Salin blok T/R</button>':'')+'<button class="s n" data-ce="hi">Salin capaian tertinggi</button><button class="s n" data-ce="lo">Salin capaian terendah</button></div>'+
+  '<div class="tw" style="margin-top:8px"><table class="t" id="salT"><tr><th>No</th><th>NISN</th><th class="nm">Nama</th><th>Nilai</th>'+o.tp.map(function(t,j){return'<th title="'+esc(t)+'">TP'+(j+1)+'</th>'}).join('')+'<th>Deskripsi capaian tertinggi</th><th>Deskripsi capaian terendah</th></tr>'+
+  rows.map(function(x){return'<tr><td>'+x.i+'</td><td class="cp">'+esc(x.s.nisn)+'</td><td class="nm cp">'+esc(x.s.n)+'</td><td class="na cp">'+(x.r.fin==null?'':fmt(x.r.fin))+'</td>'+x.tr.map(function(c){return'<td class="cp tr'+c+'">'+c+'</td>'}).join('')+'<td class="ds cp">'+esc(x.hi)+'</td><td class="ds'+(x.man?'':' cp')+'">'+(x.man?'<small class="hint">(deskripsi ditulis manual, ada di kolom tertinggi)</small>':esc(x.lo))+'</td></tr>'}).join('')+'</table></div>'+
+  (nT?'<ol class="hint" style="margin:8px 0 0;padding-left:18px">'+o.tp.map(function(t,j){return'<li>TP'+(j+1)+': '+esc(t)+'</li>'}).join('')+'</ol>':'')+
+  '<p class="hint"><b>Cara pakai di e-Rapor SD:</b> Input Nilai Rapor → Import Nilai Rapor → Download Format Nilai Kelas ini. Pastikan urutan siswa dan urutan TP di format sama dengan tabel ini, lalu tempel kolom Nilai ke NILAI RAPOR dan blok T/R ke TINGKAT KETERCAPAIAN TP. Atau isi langsung di Input Nilai Rapor: ketik nilai, centang TP bertanda T dan R. Deskripsi bisa ditempel di Lihat dan Edit Deskripsi.</p></div>';
+  el.innerHTML=h;
+  $('#salT',el).onclick=function(e){var td=e.target.closest('td.cp');if(td)cpEl(td,td.textContent)};
+  $('#erAZ',el).onchange=function(){ERAZ=this.checked;R.salin(el)};
+  $$('[data-ce]',el).forEach(function(b){b.onclick=function(){var c=b.dataset.ce,t=rows.map(function(x){return c==='na'?(x.r.fin==null?'':String(x.r.fin).replace('.',',')):c==='tr'?x.tr.join('\t'):c==='hi'?x.hi:x.lo}).join('\n');cpEl(b,t)}})}
+ else if(SM==='mapel'){var rows=k.sw.map(function(s,i){var r=calc(o,s.id),ti=tpInfo(o,r);return{i:i+1,s:s,r:r,d:desc(o,m,s,r),hi:ti.hi.join(', '),lo:ti.lo.join(', ')}});
   h+='<p class="sub">Ketuk sel mana saja untuk menyalin isinya, lalu tempel di kolom e-Rapor. Tombol "Salin kolom" menyalin satu kolom penuh untuk ditempel ke template Excel e-Rapor (urutan siswa sama).</p><div class="row"><button class="s n" data-cc="na">Salin kolom Nilai Akhir</button><button class="s n" data-cc="d">Salin kolom Deskripsi</button><button class="s g" data-cc="all">Salin tabel lengkap</button><span class="sp"></span><button class="s" id="xM">Excel mapel ini</button><button class="s" id="xA">Excel semua mapel kelas</button></div>'+
   '<div class="tw" style="margin-top:8px"><table class="t" id="salT"><tr><th>No</th><th>NISN</th><th class="nm">Nama</th><th>Nilai Akhir</th>'+(pk?'<th>Keterampilan</th>':'')+'<th>Deskripsi capaian</th><th>TP tuntas</th><th>TP perlu bantuan</th></tr>'+rows.map(function(x){return'<tr><td>'+x.i+'</td><td class="cp">'+esc(x.s.nisn)+'</td><td class="nm cp">'+esc(x.s.n)+'</td><td class="na cp">'+(x.r.fin==null?'':fmt(x.r.fin))+'</td>'+(pk?'<td class="cp">'+(x.r.ket==null?'':fmt(x.r.ket))+'</td>':'')+'<td class="ds cp">'+esc(x.d)+'</td><td class="cp">'+x.hi+'</td><td class="cp">'+x.lo+'</td></tr>'}).join('')+'</table></div><p class="hint">Kolom TP membantu bila e-Rapor meminta Anda mencentang TP yang sudah/perlu ditingkatkan: angka = nomor TP di menu Mapel & TP.</p>';
   h+='</div>';el.innerHTML=h;
@@ -980,11 +1001,11 @@ var SW_HEAD=['Kelas','Tingkat','Nama','NIS','NISN','L/P','Agama','Tempat, Tgl La
 function tplSiswa(){var rows=[SW_HEAD];D.kelas.forEach(function(k){k.sw.forEach(function(s){rows.push([k.n,k.tk,s.n,s.nis,s.nisn,s.jk,s.ag,s.ttl,s.almt,s.ayah,s.ibu,s.wali])})});
  if(rows.length===1)rows.push(['4A',4,'Ahmad Fauzi','2301','0151234567','L','Islam','Palangka Raya, 3 Mei 2016','Jl. Melati 2','Rahmat','Siti',''],['4A',4,'Nur Aisyah','2302','0151234568','P','Islam','','','','',''],['5A',5,'Bima Saputra','2201','0141234501','L','Islam','','','','','']);
  saveX([{name:'Petunjuk',note:true,head:0,widths:[100],rows:[['TEMPLATE DATA SISWA · Raporin (ARTU)'],['1. Buka lembar "Siswa". Satu baris = satu siswa. Kolom Kelas dan Nama wajib, kolom lain boleh kosong.'],['2. Banyak kelas boleh dalam satu lembar: tulis nama kelasnya di kolom Kelas (mis. 4A, 4B, 5A). Tingkat diisi angka 1-12.'],['3. NIS dan NISN sebaiknya diketik sebagai teks supaya angka 0 di depan tidak hilang (kolom sudah diatur teks).'],['4. Simpan, lalu di aplikasi tekan Mulai → Impor dari Excel. Siswa yang sudah ada (NISN/nama sama) diperbarui, tidak dobel.']]},{name:'Siswa',rows:rows,widths:[8,8,30,10,14,5,10,24,30,20,20,20],textCols:[3,4]}],'Template-Data-Siswa-Raporin.xlsx')}
-function mapelHead(o){var c=o.kom,h=['No','NISN','Nama'],i;for(i=0;i<(c.F||0);i++)h.push('F'+(i+1));if(c.T)for(i=0;i<Math.max(o.tp.length,1);i++)h.push('TP'+(i+1));if(c.S)h.push('STS');if(c.A)h.push('SAS');for(i=0;i<(c.P||0);i++)h.push('P'+(i+1));h.push('NA langsung','Deskripsi manual');return h}
+function mapelHead(o){var c=o.kom,h=['No','NISN','Nama'],i;for(i=0;i<(c.F||0);i++)h.push('F'+(i+1));if(c.T)for(i=0;i<Math.max(o.tp.length+3,8);i++)h.push('TP'+(i+1));if(c.S)h.push('STS');if(c.A)h.push('SAS');for(i=0;i<(c.P||0);i++)h.push('P'+(i+1));h.push('NA langsung','Deskripsi manual');return h}
 function tplNilai(k,filled){var used={},sh=[{name:shName('Petunjuk',used),note:true,head:0,widths:[110],rows:[['TEMPLATE NILAI KELAS '+k.n+' · Raporin (ARTU)'],['Satu lembar = satu mata pelajaran. Nama siswa sudah terisi; isi angka 0-100 saja. Kolom yang tidak dipakai biarkan kosong.'],['F = formatif, TP = sumatif per tujuan pembelajaran (isi TP-nya di lembar "Daftar TP"), STS = tengah semester, SAS = akhir semester, P = praktik/keterampilan.'],['"NA langsung": isi bila nilai akhir sudah jadi (mis. dari guru mapel). Bila diisi, kolom lain diabaikan untuk siswa itu.'],['Lembar "Leger": cara cepat untuk wali kelas yang hanya menerima nilai akhir. Satu kolom per mapel.'],['Lembar "Absensi & Catatan": sakit, izin, tanpa keterangan, catatan wali kelas, ekstrakurikuler (nilai: SB, B, C, PB).'],['Jangan ubah nama lembar dan judul kolom. Setelah selesai: aplikasi → pilih kelas '+k.n+' → Mulai → Impor dari Excel.']]}];
- var tp=[['Mapel','No TP','Tujuan Pembelajaran']];k.mp.forEach(function(mid){var m=M(mid),o=NL(k.id,mid);(o.tp.length?o.tp:['']).forEach(function(t,i){tp.push([m.n,i+1,t])})});sh.push({name:shName('Daftar TP',used),rows:tp,widths:[34,7,70]});
+ var tp=[['Mapel','No TP','Tujuan Pembelajaran']];k.mp.forEach(function(mid){var m=M(mid),o=NL(k.id,mid);var n=Math.max(o.tp.length+3,8);for(var i=0;i<n;i++)tp.push([m.n,i+1,o.tp[i]||''])});sh.push({name:shName('Daftar TP',used),rows:tp,widths:[34,7,70]});
  k.mp.forEach(function(mid){var m=M(mid),o=NL(k.id,mid),hd=mapelHead(o),rows=[hd];
-  k.sw.forEach(function(s,i){var v=o.v[s.id]||{},r=[i+1,s.nisn,s.n],c=o.kom,j;for(j=0;j<(c.F||0);j++)r.push(num((v.f||[])[j]));if(c.T)for(j=0;j<Math.max(o.tp.length,1);j++)r.push(num((v.t||[])[j]));if(c.S)r.push(num(v.s));if(c.A)r.push(num(v.a));for(j=0;j<(c.P||0);j++)r.push(num((v.p||[])[j]));r.push(num(o.na[s.id]),o.ds[s.id]||'');rows.push(r)});
+  k.sw.forEach(function(s,i){var v=o.v[s.id]||{},r=[i+1,s.nisn,s.n],c=o.kom,j;for(j=0;j<(c.F||0);j++)r.push(num((v.f||[])[j]));if(c.T)for(j=0;j<Math.max(o.tp.length+3,8);j++)r.push(num((v.t||[])[j]));if(c.S)r.push(num(v.s));if(c.A)r.push(num(v.a));for(j=0;j<(c.P||0);j++)r.push(num((v.p||[])[j]));r.push(num(o.na[s.id]),o.ds[s.id]||'');rows.push(r)});
   sh.push({name:shName(m.s||m.n,used),rows:rows,widths:[5,13,28].concat(hd.slice(3).map(function(h){return h==='Deskripsi manual'?50:7})),textCols:[1]})});
  var lg=[['No','NISN','Nama'].concat(k.mp.map(function(id){return M(id).s||M(id).n}))];k.sw.forEach(function(s,i){lg.push([i+1,s.nisn,s.n])});sh.push({name:shName('Leger',used),rows:lg,widths:[5,13,28].concat(k.mp.map(function(){return 9})),textCols:[1]});
  var ab=[['No','NISN','Nama','Sakit','Izin','Tanpa Keterangan','Catatan Wali Kelas','Ekskul 1','Nilai Ekskul 1','Ekskul 2','Nilai Ekskul 2']];k.sw.forEach(function(s,i){var x=X(k.id,s.id),e=x.e||[];ab.push([i+1,s.nisn,s.n,num(x.s),num(x.i),num(x.a),x.c||'',(e[0]||[])[0]||'',(e[0]||[])[1]||'',(e[1]||[])[0]||'',(e[1]||[])[1]||''])});
@@ -1034,11 +1055,11 @@ function impNilai(k,sheets,rep){var tpS=sheets.filter(function(s){return norm(s.
    rows.slice(hr+1).forEach(function(r){if(!ArtuXL.str(r[base.n])&&!ArtuXL.str(r[base.nisn]))return;var s=sw(r,base);if(!s)return;var x=X(k.id,s.id);if(cs>=0&&num(r[cs])!=null)x.s=num(r[cs]);if(ci>=0&&num(r[ci])!=null)x.i=num(r[ci]);if(ca>=0&&num(r[ca])!=null)x.a=num(r[ca]);if(cc>=0&&ArtuXL.str(r[cc]))x.c=ArtuXL.str(r[cc]);
     [[e1,l1,0],[e2,l2,1]].forEach(function(q){if(q[0]>=0&&ArtuXL.str(r[q[0]])){var e=x.e||(x.e=[]);var lv=String(ArtuXL.str(r[q[1]])).toUpperCase().replace(/\s/g,'');lv={SANGATBAIK:'SB',BAIK:'B',CUKUP:'C',PERLUBIMBINGAN:'PB'}[lv]||lv;e[q[2]]=[ArtuXL.str(r[q[0]]),LV[lv]?lv:'B',(e[q[2]]||[])[2]||'']}});cnt2++});rep.push('Absensi & catatan: '+cnt2+' siswa');return}
   var mp=mapByName(k,sh.name);if(!mp)return;var o=NL(k.id,mp.id),cols=[],maxT=0,cnt3=0;
-  hd.forEach(function(h,ci){var m;if((m=/^f(\d+)$/.exec(h)))cols.push([ci,'f',+m[1]-1]);else if((m=/^tp(\d+)$/.exec(h))){cols.push([ci,'t',+m[1]-1]);maxT=Math.max(maxT,+m[1])}else if(h==='sts'||h==='pts')cols.push([ci,'s']);else if(h==='sas'||h==='pas'||h==='uas')cols.push([ci,'a']);else if((m=/^p(\d+)$/.exec(h)))cols.push([ci,'p',+m[1]-1]);else if(h==='nalangsung'||h==='nilaiakhir'||h==='na')cols.push([ci,'na']);else if(h==='deskripsimanual'||h==='deskripsi')cols.push([ci,'ds'])});
+  hd.forEach(function(h,ci){var m;if((m=/^f(\d+)$/.exec(h)))cols.push([ci,'f',+m[1]-1]);else if((m=/^tp(\d+)$/.exec(h))){cols.push([ci,'t',+m[1]-1])}else if(h==='sts'||h==='pts')cols.push([ci,'s']);else if(h==='sas'||h==='pas'||h==='uas')cols.push([ci,'a']);else if((m=/^p(\d+)$/.exec(h)))cols.push([ci,'p',+m[1]-1]);else if(h==='nalangsung'||h==='nilaiakhir'||h==='na')cols.push([ci,'na']);else if(h==='deskripsimanual'||h==='deskripsi')cols.push([ci,'ds'])});
   var nF=0,nP=0;cols.forEach(function(c){if(c[1]==='f')nF=Math.max(nF,c[2]+1);if(c[1]==='p')nP=Math.max(nP,c[2]+1)});
   rows.slice(hr+1).forEach(function(r){if(!ArtuXL.str(r[base.n])&&!ArtuXL.str(r[base.nisn]))return;var vals=cols.filter(function(c){return c[1]==='ds'?ArtuXL.str(r[c[0]])!=='':num(r[c[0]])!=null});if(!vals.length)return;var s=sw(r,base);if(!s)return;var oo=mp.ag?NLS(k.id,mp.id,s):o,v=oo.v[s.id]||(oo.v[s.id]={});
-   vals.forEach(function(c){var x=c[1]==='ds'?ArtuXL.str(r[c[0]]):num(r[c[0]]);if(c[1]==='na')oo.na[s.id]=x;else if(c[1]==='ds')oo.ds[s.id]=x;else if(c[2]!=null){(v[c[1]]||(v[c[1]]=[]))[c[2]]=x}else v[c[1]]=x});cnt3++});
-  if(cnt3){if(nF>(o.kom.F||0)){o.kom.F=nF;if(!+o.b.F)o.b.F=20}if(nP>(o.kom.P||0)){o.kom.P=nP;if(!+o.b.P)o.b.P=20}if(maxT){o.kom.T=1;if(!+o.b.T)o.b.T=50;while(o.tp.length<maxT)o.tp.push('TP '+(o.tp.length+1))}if(cols.some(function(c){return c[1]==='s'})){o.kom.S=1;if(!+o.b.S)o.b.S=20}if(cols.some(function(c){return c[1]==='a'})){o.kom.A=1;if(!+o.b.A)o.b.A=50}
+   vals.forEach(function(c){var x=c[1]==='ds'?ArtuXL.str(r[c[0]]):num(r[c[0]]);if(c[1]==='t')maxT=Math.max(maxT,c[2]+1);if(c[1]==='na')oo.na[s.id]=x;else if(c[1]==='ds')oo.ds[s.id]=x;else if(c[2]!=null){(v[c[1]]||(v[c[1]]=[]))[c[2]]=x}else v[c[1]]=x});cnt3++});
+  if(cnt3){if(nF>(o.kom.F||0)){o.kom.F=nF}if(nP>(o.kom.P||0)){o.kom.P=nP;if(!+o.b.P)o.b.P=20}if(maxT){o.kom.T=1;if(!+o.b.T)o.b.T=50;while(o.tp.length<maxT)o.tp.push('TP '+(o.tp.length+1))}if(cols.some(function(c){return c[1]==='s'})){o.kom.S=1;if(!+o.b.S)o.b.S=20}if(cols.some(function(c){return c[1]==='a'})){o.kom.A=1;if(!+o.b.A)o.b.A=50}
    rep.push(esc(mp.n)+': nilai '+cnt3+' siswa')}});
  if(added)rep.push(added+' siswa baru ditambahkan ke kelas '+esc(k.n)+' (nama tidak cocok dengan daftar)')}
 /* ---- cadangan ---- */
@@ -1057,8 +1078,8 @@ function demo(){var rnd=rng(7);D=blank();D.ui.tut=1;IMG={};
   for(var i=0;i<28;i++){var g=i%2;k.sw.push({id:uid(),n:L1[(i+ki*5)%L1.length]+' '+L2[(i*3+ki)%L2.length],nis:String(2300+ki*100+i+1),nisn:'01'+(5-ki)+String(1000000+Math.floor(rnd()*8999999)),jk:/Siti|Nur|Aisyah|Putri|Dewi|Intan|Nabila|Zahra|Salsabila|Kirana|Annisa|Laila|Maya|Wulan/.test(L1[(i+ki*5)%L1.length])?'P':'L',ag:'Islam',ttl:'Palangka Raya, '+(1+i%27)+' '+BULAN[i%12]+' '+(2016-ki),almt:'Jl. Melati No. '+(i+3),ayah:L1[(i+7)%L1.length]+' '+L2[(i+2)%L2.length],ibu:'Ibu '+L2[(i+5)%L2.length],wali:''})}
   k.sw.sort(function(a,b){return a.n.localeCompare(b.n,'id')});
   if(!ki){[['Yohanes Saragih','Kristen'],['Maria Natalia','Katolik'],['Grace Simanjuntak','Kristen']].forEach(function(q,qi){k.sw[5+qi*7].n=q[0];k.sw[5+qi*7].ag=q[1];k.sw[5+qi*7].jk=qi===0?'L':'P'});k.sw.sort(function(a,b){return a.n.localeCompare(b.n,'id')})}
-  k.mp.forEach(function(mid,mi){var o=NL(k.id,mid);o.kom={F:2,T:1,S:0,A:1,P:0};o.b={F:20,T:40,S:0,A:40,P:0};o.g=['Ust. Hasan, S.Pd.I.',k.wk,k.wk,k.wk,k.wk,'Andi Pratama, S.Pd.',k.wk,'Mira, S.Pd.',k.wk][mi]||k.wk;
-   var mp=M(mid);if(mp.ag){['Kristen','Katolik'].forEach(function(g){var og=NLG(k.id,mid,g);og.kom={F:2,T:1,S:0,A:1,P:0};og.b={F:20,T:40,S:0,A:40,P:0};og.g=g==='Kristen'?'Debora Silalahi, S.Th.':'Fransiska Lusi, S.Ag.';og.tp=g==='Kristen'?['menjelaskan kasih Allah dalam kehidupan sehari-hari','meneladani sikap tokoh Alkitab yang taat','mempraktikkan doa dan ibadah bersama keluarga']:['memahami Yesus sebagai sahabat dan penyelamat','meneladani hidup Santa dan Santo','menunjukkan sikap peduli kepada sesama']})}
+  k.mp.forEach(function(mid,mi){var o=NL(k.id,mid);o.kom={F:2,T:1,S:0,A:1,P:0};o.b={F:0,T:50,S:0,A:50,P:0};o.g=['Ust. Hasan, S.Pd.I.',k.wk,k.wk,k.wk,k.wk,'Andi Pratama, S.Pd.',k.wk,'Mira, S.Pd.',k.wk][mi]||k.wk;
+   var mp=M(mid);if(mp.ag){['Kristen','Katolik'].forEach(function(g){var og=NLG(k.id,mid,g);og.kom={F:2,T:1,S:0,A:1,P:0};og.b={F:0,T:50,S:0,A:50,P:0};og.g=g==='Kristen'?'Debora Silalahi, S.Th.':'Fransiska Lusi, S.Ag.';og.tp=g==='Kristen'?['menjelaskan kasih Allah dalam kehidupan sehari-hari','meneladani sikap tokoh Alkitab yang taat','mempraktikkan doa dan ibadah bersama keluarga']:['memahami Yesus sebagai sahabat dan penyelamat','meneladani hidup Santa dan Santo','menunjukkan sikap peduli kepada sesama']})}
    k.sw.forEach(function(s,si){var oo=NLS(k.id,mid,s),base=68+rnd()*26+(si%5===0?-8:0),v={f:[],t:[],a:0};for(var j=0;j<2;j++)v.f.push(Math.round(Math.min(100,base+rnd()*10-5)));for(j=0;j<oo.tp.length;j++)v.t.push(Math.round(Math.min(100,base+rnd()*16-8)));v.a=Math.round(Math.min(100,base+rnd()*12-6));oo.v[s.id]=v})});
   var eks=['Pramuka',"Tahfiz Al-Qur'an",'Futsal/Sepak Bola','Seni Tari'];
   k.sw.forEach(function(s,si){var x=X(k.id,s.id);x.s=rnd()<.3?Math.ceil(rnd()*3):0;x.i=rnd()<.2?1:0;x.a=rnd()<.08?Math.ceil(rnd()*4):0;x.e=[['Pramuka',rnd()<.3?'SB':'B','']];if(rnd()<.5)x.e.push([eks[1+Math.floor(rnd()*3)],rnd()<.4?'SB':'B','']);x.kl={3:rnd()<.3?'SB':'B',4:rnd()<.2?'C':'B',5:rnd()<.25?'SB':'B'};x.sp='B';x.so=rnd()<.3?'SB':'B';x.h={0:'T',1:'T',2:'M',3:'T',4:'T',5:'M',6:'M'};if(si===2)x.pr=[['Lomba MTQ cabang Tilawah','Juara 2 tingkat kecamatan']]});
@@ -1071,12 +1092,13 @@ function demo(){var rnd=rng(7);D=blank();D.ui.tut=1;IMG={};
  imgSet('stempel',drawImg(function(x,w,h){x.strokeStyle='rgba(48,63,159,.85)';x.fillStyle='rgba(48,63,159,.85)';x.lineWidth=5;x.beginPath();x.arc(w/2,h/2,w/2-6,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(w/2,h/2,w/2-22,0,7);x.stroke();x.font='bold 26px Arial';x.textAlign='center';x.fillText('CONTOH',w/2,h/2+9);x.font='bold 15px Arial';x.fillText('SD NEGERI CONTOH 1',w/2,h/2-30);x.fillText('PALANGKA RAYA',w/2,h/2+44)},220,220));
  _dirty=true;saveNow();go('mulai');toast('Contoh terisi: 2 kelas, 56 siswa. Lihat menu Input Nilai dan Cetak Rapor.',4000)}
 /* ===== Template guru mapel: wali kelas unduh, guru mapel isi, wali kelas impor ===== */
+var GNT=8;
 function gItems(k){var a=[];k.mp.forEach(function(mid){var m=M(mid);if(!m)return;
  if(m.ag)agList(k).forEach(function(g){var n=k.sw.filter(function(s){return agG(s.ag)===g}).length;if(n)a.push({m:m,g:g,nm:mpNamaG(m,g),n:n})});
  else a.push({m:m,g:'',nm:m.n,n:k.sw.length})});return a}
 function gFile(s){return String(s).replace(/Pendidikan Agama (\w+) dan Budi Pekerti/,'Agama-$1').replace(/[^\w-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
 function gSheet(k,it,used){var m=it.m,g=it.g,o=NLG(k.id,m.id,g),c=o.kom,GV=grpView(k,m,g),sws=GV.k.sw;
- var nT=c.T?Math.min(12,Math.max(o.tp.length+2,4)):0,nF=c.F||0,nP=c.P||0,i;
+ var nT=c.T?Math.min(40,Math.max(o.tp.length,GNT||8)):0,nF=c.F||0,nP=c.P||0,i;
  var rows=[['RAPORIN · TEMPLATE NILAI GURU MAPEL'],['Kode (jangan diubah)','RPN|'+k.id+'|'+m.id+'|'+g],['Kelas',k.n],['Mata pelajaran',it.nm],['Nama guru',o.g||''],['NIP',o.nip||''],['KKTP',kktpOf(o)],[]];
  if(nT){rows.push(['TUJUAN PEMBELAJARAN','Tulis satu TP per baris, diawali kata kerja (mis. "menjelaskan rukun iman"). Baris kosong diabaikan.']);
   for(i=0;i<nT;i++)rows.push(['TP'+(i+1),o.tp[i]||'']);rows.push([])}
@@ -1090,21 +1112,23 @@ function gSheet(k,it,used){var m=it.m,g=it.g,o=NLG(k.id,m.id,g),c=o.kom,GV=grpVi
 function gPetunjuk(k,used){return{name:shName('Petunjuk',used),note:true,head:0,widths:[120],rows:[['TEMPLATE NILAI GURU MAPEL · Raporin (ARTU) · Kelas '+k.n],
  ['Untuk guru mapel: isi lembar mapel Anda, simpan, lalu kirim kembali file ini ke wali kelas.'],
  ['1. Cek baris "Nama guru" dan "NIP". Isi KKTP bila berbeda.'],
- ['2. Tulis Tujuan Pembelajaran (TP) di baris TP1, TP2, dan seterusnya. Kolom nilai TP1, TP2 di tabel mengikuti nomor yang sama.'],
- ['3. Isi nilai 0-100 di tabel siswa. Kolom yang tidak dipakai biarkan kosong. F = formatif, STS = tengah semester, SAS = akhir semester, P = praktik.'],
+ ['2. Tulis Tujuan Pembelajaran (TP) di baris TP1, TP2, dan seterusnya. Kolom nilai TP1, TP2 di tabel mengikuti nomor yang sama. Baris/kolom TP yang tidak terpakai biarkan kosong.'],
+ ['   Butuh TP lebih banyak? Sisipkan kolom baru setelah kolom TP terakhir dengan judul TP9, TP10, dst., lalu tambahkan baris TP9, TP10 di daftar TP. Jumlah TP tidak dibatasi.'],
+ ['3. Isi nilai 0-100 di tabel siswa. Kolom yang tidak dipakai biarkan kosong. F = formatif (umpan balik, tidak dihitung ke nilai rapor kecuali wali kelas memberi bobot), STS = tengah semester, SAS = akhir semester, P = praktik.'],
  ['4. Kolom "Deskripsi" boleh dikosongkan: Raporin membuat deskripsi capaian otomatis dari nilai TP. Bila diisi, tulisan Anda yang dipakai di rapor.'],
  ['5. "Nilai akhir langsung" hanya diisi bila nilai akhir sudah dihitung sendiri.'],
- ['Jangan mengubah nama lembar, baris "Kode", urutan judul kolom, atau menambah/menghapus siswa. Daftar siswa sudah disesuaikan oleh wali kelas (untuk mapel agama, hanya siswa seagama).'],
+ ['Jangan mengubah nama lembar, baris "Kode", judul kolom yang sudah ada, atau menambah/menghapus siswa. Daftar siswa sudah disesuaikan oleh wali kelas (untuk mapel agama, hanya siswa seagama).'],
  ['Wali kelas: buka Raporin → Beranda → Impor dari Excel → pilih file ini. Akan muncul pratinjau sebelum data dimasukkan.']]}}
 function gDownload(k,items,one){var used={},sh=[gPetunjuk(k,used)].concat(items.map(function(it){return gSheet(k,it,used)}));
  var nm=one?'Nilai-'+gFile(items[0].nm)+'-Kelas-'+gFile(k.n)+'.xlsx':'Template-Guru-Mapel-Kelas-'+gFile(k.n)+'.xlsx';saveX(sh,nm)}
 function guruUI(){var k=curK();if(!k||!k.sw.length)return toast('Buat kelas dan isi siswa dulu');var its=gItems(k);if(!its.length)return toast('Kelas ini belum punya mapel');
  var close=ask({title:'Template untuk guru mapel · Kelas '+esc(k.n),html:'<p class="hint" style="margin-top:0">Unduh template, kirim ke guru mapel (WA/email). Guru mengisi nilai, TP, dan deskripsi di Excel, lalu mengirim kembali. Anda tinggal <b>Impor dari Excel</b>. Daftar siswa mengikuti kelas ini; mapel agama hanya berisi siswa seagama.</p>'+
+  '<div class="row" style="margin:0 0 10px"><label style="margin:0">Kolom TP per mapel</label><input id="gNT" type="number" min="1" max="40" value="'+GNT+'" style="width:80px"><small class="hint" style="margin:0">Minimal sebanyak TP yang sudah diisi. Guru tetap bisa menambah kolom sendiri.</small></div>'+
   '<div class="gl">'+its.map(function(it,i){return'<label class="gi"><input type="checkbox" data-gi="'+i+'" checked><span class="gn">'+esc(it.nm)+'<small>'+it.n+' siswa'+(NLG(k.id,it.m.id,it.g).g?' · '+esc(NLG(k.id,it.m.id,it.g).g):'')+'</small></span><a class="gdl" data-dl="'+i+'">Unduh</a></label>'}).join('')+'</div>',
   btns:[{t:'Tutup'},{t:'Unduh terpilih (1 file)',cls:'ag-next',fn:function(){}}]});
  var ov=document.body.lastElementChild;if(!ov||!ov.classList.contains('ax-ov'))return;
  ov.addEventListener('click',function(e){var a=e.target.closest('[data-dl]');if(a){e.preventDefault();e.stopPropagation();gDownload(k,[its[+a.dataset.dl]],true);a.textContent='✓ Diunduh';return}},true);
- var bt=ov.querySelector('.ax-btns button.ag-next');bt.addEventListener('click',function(e){var sel=$$('[data-gi]',ov).filter(function(x){return x.checked}).map(function(x){return its[+x.dataset.gi]});if(!sel.length){e.stopPropagation();return toast('Centang minimal satu mapel')}gDownload(k,sel,sel.length===1)},true)}
+ var ni=ov.querySelector('#gNT');if(ni)ni.addEventListener('input',function(){var v=parseInt(ni.value);if(v>0)GNT=Math.min(40,v)});var bt=ov.querySelector('.ax-btns button.ag-next');bt.addEventListener('click',function(e){var sel=$$('[data-gi]',ov).filter(function(x){return x.checked}).map(function(x){return its[+x.dataset.gi]});if(!sel.length){e.stopPropagation();return toast('Centang minimal satu mapel')}gDownload(k,sel,sel.length===1)},true)}
 /* ---- impor template guru ---- */
 function isGuruSheet(sh){var r=sh.rows||[];for(var i=0;i<Math.min(4,r.length);i++){if(norm((r[i]||[])[0])==='kodejangandiubah'&&/^RPN\|/.test(String((r[i]||[])[1]||'')))return i}return -1}
 function impGuru(sh,rep,warn){var rows=sh.rows,ci0=isGuruSheet(sh),p=String(rows[ci0][1]).split('|'),k=K(p[1]),m=M(p[2]),g=p[3]||'',lb={};
@@ -1130,7 +1154,7 @@ function impGuru(sh,rep,warn){var rows=sh.rows,ci0=isGuruSheet(sh),p=String(rows
   vals.forEach(function(c){var x=c[1]==='ds'?ArtuXL.str(r[c[0]]):num(r[c[0]]);if(c[1]==='t')maxT=Math.max(maxT,c[2]+1);if(c[1]==='na')o.na[s.id]=x;else if(c[1]==='ds')o.ds[s.id]=x;else if(c[2]!=null)(v[c[1]]||(v[c[1]]=[]))[c[2]]=x;else v[c[1]]=x});n++});
  var last=tps.length;while(last>0&&!tps[last-1])last--;last=Math.max(last,maxT);
  if(last){var nt=[];for(i=0;i<last;i++)nt.push(tps[i]||o.tp[i]||('TP '+(i+1)));o.tp=nt}
- if(n){if(nF>(o.kom.F||0)&&cols.some(function(c){return c[1]==='f'})){o.kom.F=Math.min(nF,20);if(!+o.b.F)o.b.F=20}if(nP&&nP>(o.kom.P||0)){o.kom.P=nP;if(!+o.b.P)o.b.P=20}if(maxT){o.kom.T=1;if(!+o.b.T)o.b.T=50}}
+ if(n){if(nF>(o.kom.F||0)&&cols.some(function(c){return c[1]==='f'})){o.kom.F=Math.min(nF,20)}if(nP&&nP>(o.kom.P||0)){o.kom.P=nP;if(!+o.b.P)o.b.P=20}if(maxT){o.kom.T=1;if(!+o.b.T)o.b.T=50}}
  rep.push('<b>'+esc(nm)+'</b> · kelas '+esc(k.n)+': nilai '+n+' siswa'+(last?', '+last+' TP':'')+(o.g?' · '+esc(o.g):''));
  if(miss.length)warn.push(esc(nm)+': '+miss.length+' nama tidak ada di kelas '+esc(k.n)+' (dilewati): '+esc(miss.slice(0,6).join(', '))+(miss.length>6?', …':''));
  if(beda.length)warn.push(esc(nm)+': '+beda.length+' siswa agamanya berbeda (dilewati): '+esc(beda.slice(0,6).join(', ')));
