@@ -329,7 +329,7 @@ table.rp td.grp{font-weight:700;background:#f4f4f4;-webkit-print-color-adjust:ex
 <section class="pg" data-p="leger"></section>
 <section class="pg" data-p="cetak"></section>
 <div class="nb"><button class="g" id="bPrev">← Sebelumnya</button><span id="bPos"></span><button class="n" id="bNext">Berikutnya →</button></div>
-<p class="foot">Raporin · ARTU Education · Rizky Rahmadani, S.Pd. · @pakguru_rizky<br>Data tersimpan hanya di perangkat ini. Rutin tekan <b>Cadangkan</b> di menu Mulai.</p>
+<p class="foot">Raporin · ARTU Education · Rizky Rahmadani, S.Pd. · @pakguru_rizky<br>Data tersimpan hanya di perangkat ini. Rutin tekan <b>Cadangkan</b> di menu Mulai.<br><span id="verTxt"></span> · <a href="#" id="verChk">Cek pembaruan</a></p>
 </main>
 <div id="printArea"></div>
 <div class="toast" id="toast"></div>
@@ -547,6 +547,7 @@ var DB={db:null,ok:false,
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
 var _svT=null,_dirty=false;
+var APPV='8',APPD='6 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -1306,6 +1307,9 @@ var INSTALL_EVT=null;
   setInterval(function(){reg.update().catch(function(){})},3600000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){})})}).catch(function(){});
  var done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(done)return;done=true;setTimeout(function(){location.reload()},150)})})();
+(function(){var t=$('#verTxt');if(t)t.innerHTML='<b>Raporin versi '+APPV+'</b> ('+APPD+')';var a=$('#verChk');if(!a)return;
+ a.onclick=function(e){e.preventDefault();if(!('serviceWorker' in navigator)||(location.protocol!=='https:'&&location.hostname!=='localhost'))return toast('Ini file offline versi '+APPV+'. Versi web otomatis memberi tahu kalau ada pembaruan.',4500);
+  toast('Memeriksa pembaruan…');navigator.serviceWorker.getRegistration().then(function(r){if(!r)return toast('Belum terdaftar. Muat ulang halaman lalu coba lagi.');return r.update().then(function(){setTimeout(function(){if(!$('#upd'))toast('Sudah versi terbaru (v'+APPV+', '+APPD+')',3500)},3000)})},function(){toast('Gagal memeriksa. Cek koneksi internet.')})}})();
 function instalApp(){if(INSTALL_EVT){INSTALL_EVT.prompt();INSTALL_EVT=null;var b=$('#bInst');if(b)b.style.display='none'}}
 /* ===== Tutorial interaktif ===== */
 var TUT=[
