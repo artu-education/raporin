@@ -309,7 +309,7 @@ table.rp td.grp{font-weight:700;background:#f4f4f4;-webkit-print-color-adjust:ex
 <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="rgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A82FF"/><stop offset="1" stop-color="#1457E0"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#rgh)"/><g transform="rotate(-7 256 280)"><path d="M150 112h168l66 66v226a22 22 0 0 1-22 22H150a22 22 0 0 1-22-22V134a22 22 0 0 1 22-22z" fill="#fff"/><path d="M318 112v48a18 18 0 0 0 18 18h48z" fill="#C7DAFF"/><path d="M186 312l46 46 92-104" fill="none" stroke="#1E6BFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 86h60v128l-30-24-30 24z" fill="#F28A3A"/></g></svg>
 
 <div><h1>Raporin</h1><small>Nilai &amp; rapor · oleh ARTU</small></div>
-<button id="saveSt" title="Klik untuk menyimpan cadangan ke file" type="button">siap</button>
+<span id="verBadge" style="margin-left:auto;font-size:11px;color:#C9D3EA;opacity:.8;white-space:nowrap"></span><button id="saveSt" style="margin-left:8px" title="Klik untuk menyimpan cadangan ke file" type="button">siap</button>
 </div></header>
 <div id="bakBar" class="bak" style="display:none"></div>
 <nav id="nav"><div class="w" id="navw"></div></nav>
@@ -329,7 +329,7 @@ table.rp td.grp{font-weight:700;background:#f4f4f4;-webkit-print-color-adjust:ex
 <section class="pg" data-p="leger"></section>
 <section class="pg" data-p="cetak"></section>
 <div class="nb"><button class="g" id="bPrev">← Sebelumnya</button><span id="bPos"></span><button class="n" id="bNext">Berikutnya →</button></div>
-<p class="foot">Raporin · ARTU Education · Rizky Rahmadani, S.Pd. · @pakguru_rizky<br>Data tersimpan hanya di perangkat ini. Rutin tekan <b>Cadangkan</b> di menu Mulai.<br><span id="verTxt"></span> · <a href="#" id="verChk">Cek pembaruan</a></p>
+<p class="foot">Raporin · ARTU Education · Rizky Rahmadani, S.Pd. · @pakguru_rizky<br>Data tersimpan hanya di perangkat ini. Rutin tekan <b>Cadangkan</b> di menu Mulai.<br><span id="verTxt"></span> · <a href="#" id="verChk">Cek pembaruan</a> · <a href="#" id="verForce">Muat ulang bersih</a></p>
 </main>
 <div id="printArea"></div>
 <div class="toast" id="toast"></div>
@@ -547,7 +547,7 @@ var DB={db:null,ok:false,
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
 var _svT=null,_dirty=false;
-var APPV='8',APPD='6 Des 2026';
+var APPV='10',APPD='9 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -1299,18 +1299,18 @@ var INSTALL_EVT=null;
  var a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon-192.png';document.head.appendChild(a);
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INSTALL_EVT=e;var b=$('#bInst');if(b)b.style.display=''});
  if(!('serviceWorker' in navigator))return;
- function bar(w){if($('#upd'))return;var d=document.createElement('div');d.id='upd';d.innerHTML='<span>Ada versi baru Raporin. Data Anda tetap aman.</span><button class="s">Perbarui</button>';document.body.appendChild(d);
+ var hadCtl=!!navigator.serviceWorker.controller; function bar(w){if($('#upd'))return;var d=document.createElement('div');d.id='upd';d.innerHTML='<span>Ada versi baru Raporin. Data Anda tetap aman.</span><button class="s">Perbarui</button>';document.body.appendChild(d);
   d.querySelector('button').onclick=function(){saveNow();d.querySelector('button').textContent='Memperbarui…';w.postMessage('skip')}}
  navigator.serviceWorker.register('sw.js').then(function(reg){
   if(reg.waiting&&navigator.serviceWorker.controller)bar(reg.waiting);
   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)bar(w)})});
-  setInterval(function(){reg.update().catch(function(){})},3600000);
+  setInterval(function(){reg.update().catch(function(){})},600000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){})})}).catch(function(){});
- var done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(done)return;done=true;setTimeout(function(){location.reload()},150)})})();
-(function(){var t=$('#verTxt');if(t)t.innerHTML='<b>Raporin versi '+APPV+'</b> ('+APPD+')';var a=$('#verChk');if(!a)return;
+ var done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(done||!hadCtl)return;done=true;try{saveNow()}catch(e){}try{toast('Memperbarui ke versi baru… data Anda aman',3000)}catch(e){}setTimeout(function(){location.reload()},900)})})();
+(function(){var t=$('#verTxt');if(t)t.innerHTML='<b>Raporin versi '+APPV+'</b> ('+APPD+')';var fb=$('#verForce');if(fb)fb.onclick=function(e){e.preventDefault();muatBersih()};var vb=$('#verBadge');if(vb)vb.textContent='v'+APPV;var a=$('#verChk');if(!a)return;
  a.onclick=function(e){e.preventDefault();if(!('serviceWorker' in navigator)||(location.protocol!=='https:'&&location.hostname!=='localhost'))return toast('Ini file offline versi '+APPV+'. Versi web otomatis memberi tahu kalau ada pembaruan.',4500);
   toast('Memeriksa pembaruan…');navigator.serviceWorker.getRegistration().then(function(r){if(!r)return toast('Belum terdaftar. Muat ulang halaman lalu coba lagi.');return r.update().then(function(){setTimeout(function(){if(!$('#upd'))toast('Sudah versi terbaru (v'+APPV+', '+APPD+')',3500)},3000)})},function(){toast('Gagal memeriksa. Cek koneksi internet.')})}})();
-function instalApp(){if(INSTALL_EVT){INSTALL_EVT.prompt();INSTALL_EVT=null;var b=$('#bInst');if(b)b.style.display='none'}}
+function muatBersih(){if(!('serviceWorker' in navigator)||(location.protocol!=='https:'&&location.hostname!=='localhost'))return toast('Ini file offline. Tidak ada yang perlu dibersihkan.',3500);try{saveNow()}catch(e){}toast('Memuat versi terbaru… data Anda aman',2500);var P=[];if(navigator.serviceWorker.getRegistrations)P.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));if(window.caches)P.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));Promise.all(P).catch(function(){}).then(function(){setTimeout(function(){location.reload()},700)})} function instalApp(){if(INSTALL_EVT){INSTALL_EVT.prompt();INSTALL_EVT=null;var b=$('#bInst');if(b)b.style.display='none'}}
 /* ===== Tutorial interaktif ===== */
 var TUT=[
  {p:'mulai',t:'#navw',h:'Selamat datang di Raporin',x:'Aplikasi ini dibagi menjadi 9 langkah. Menu ini untuk pindah langkah kapan saja. Tombol Berikutnya/Sebelumnya ada di bawah halaman.'},
