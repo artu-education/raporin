@@ -2,7 +2,7 @@
  "name": "Raporin · Nilai & Rapor",
  "short_name": "Raporin",
  "description": "Rekap nilai, deskripsi capaian otomatis, salin ke e-Rapor, dan cetak rapor. Offline. Oleh ARTU Education.",
- "lang": "id",
+ "lang": "id", "id": "./", "prefer_related_applications": false,
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
