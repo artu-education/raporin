@@ -532,7 +532,7 @@ function blank(){return{v:2,
  set:{kktp:75,pA:90,pB:80,pC:70,mode:'km',sapa:'A',nTP:1,lowAlways:true,bank:true,agamaNama:true,bulat:true,
   t:{SB:'{S} menunjukkan penguasaan yang sangat baik dalam {TP}.',B:'{S} menunjukkan penguasaan yang baik dalam {TP}.',C:'{S} cukup mampu {TP}, namun masih perlu latihan.',PB:'{S} perlu bimbingan dalam {TP}.',L:'{S} perlu meningkatkan kemampuan dalam {TP}.'},
   r:{model:'resmi',kertas:'A4',kop:true,sampul:false,identitas:false,foto:true,pred:false,kok:true,ekskul:true,hadir:true,catatan:true,tanggapan:true,keputusan:true,lulus:true,sikap:false,prestasi:false,kaih:false,ttdOrtu:true,ttdKs:true,stempel:true,nis:true,footer:true,idSek:true,pindah:true,kokJudul:'Kokurikuler'}},
- mapel:[],kelas:[],nl:{},x:{},ui:{tab:'mulai',k:'',m:''},bak:0}}
+ mapel:[],kelas:[],nl:{},x:{},sem:{},ui:{tab:'mulai',k:'',m:''},bak:0}}
 var D=blank(),IMG={},URLS={};
 /* ---- penyimpanan: IndexedDB (cadangan localStorage) ---- */
 var DB={db:null,ok:false,reopen:function(){var s=this;try{s.db&&s.db.close()}catch(e){}s.ok=false;s.db=null;return s.open()},
@@ -547,7 +547,7 @@ var DB={db:null,ok:false,reopen:function(){var s=this;try{s.db&&s.db.close()}cat
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
 var _svT=null,_dirty=false,_rev=0,_lock=false,RF=false,_bc=null;
-var APPV='11',APPD='9 Des 2026';
+var APPV='12',APPD='9 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -724,7 +724,7 @@ R.sekolah=function(el){var J=Object.keys(PRESET);
  fld('Jenjang','sek.jenjang',{opts:J.map(function(j){return[j,j]})})+fld('Nama sekolah','sek.nama',{ph:'SD Negeri 1 Contoh'})+fld('NPSN','sek.npsn')+fld('NIS/NSS/NDS (opsional)','sek.nss')+fld('Alamat','sek.alamat',{ph:'Jl. Pendidikan No. 1'})+fld('Desa/Kelurahan','sek.kel')+fld('Kecamatan','sek.kec')+fld('Kabupaten/Kota','sek.kab')+fld('Provinsi','sek.prov')+fld('Kode pos','sek.kodepos')+fld('Telepon','sek.telp')+fld('E-mail','sek.email')+fld('Website','sek.web',{ph:'https://'})+'</div>'+
  '<h3>Sampul & halaman depan rapor</h3><p class="hint" style="margin-top:0">Sampul, Identitas Sekolah, dan Identitas Peserta Didik mengikuti tata letak "Pelengkap Rapor" e-Rapor. Logo kiri (pemda) tampil di atas, logo sekolah di tengah.</p><div class="grid g2">'+fld('Judul jenjang di sampul (kosong = otomatis)','sek.jnm',{ph:'SEKOLAH DASAR'})+fld('Tulisan bawah sampul','sek.kemen',{ph:'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'})+'</div>'+
  '<h3>Kop rapor</h3><div class="grid g2">'+fld('Baris 1 kop','sek.kop1',{ph:'PEMERINTAH KABUPATEN CONTOH'})+fld('Baris 2 kop','sek.kop2',{ph:'DINAS PENDIDIKAN'})+fld('Judul rapor','sek.judul')+'</div>'+
- '<h3>Semester & penandatangan</h3><div class="grid g2">'+fld('Tahun pelajaran','sek.ta',{ph:'2026/2027'})+fld('Semester','sek.smt',{opts:[['1','1 (Ganjil)'],['2','2 (Genap)']],rr:1})+fld('Tempat titimangsa','sek.tempat',{ph:'Palangka Raya'})+fld('Tanggal rapor','sek.tgl',{type:'date'})+fld('Nama kepala sekolah','sek.kepsek')+fld('NIP kepala sekolah','sek.nipKs')+'</div></div>'+
+ '<h3>Semester & penandatangan</h3><div class="grid g2">'+fld('Tahun pelajaran','sek.ta',{ph:'2026/2027'})+perSelFld()+fld('Tempat titimangsa','sek.tempat',{ph:'Palangka Raya'})+fld('Tanggal rapor','sek.tgl',{type:'date'})+fld('Nama kepala sekolah','sek.kepsek')+fld('NIP kepala sekolah','sek.nipKs')+'</div></div>'+
  '<div class="card" id="cImg"><h2>Logo, tanda tangan, stempel</h2><p class="sub">Foto tanda tangan di kertas putih: latar putih dihapus otomatis supaya rapi.</p><div class="grid g2">'+
  imgBox('logoL','Logo kiri','Logo pemda/kementerian',{w:300,h:300})+imgBox('logoR','Logo kanan','Logo sekolah',{w:300,h:300})+imgBox('ttdKs','Tanda tangan kepala sekolah','Foto/scan, latar putih',{w:420,h:200,clear:1})+imgBox('stempel','Stempel sekolah','Foto stempel, latar putih',{w:300,h:300,clear:1})+'</div></div>'+
  '<div class="card" id="cSet"><h2>Pengaturan nilai</h2><div class="grid g3">'+fld('KKTP / batas tuntas','set.kktp',{n:1})+fld('Predikat A mulai','set.pA',{n:1})+fld('Predikat B mulai','set.pB',{n:1})+fld('Predikat C mulai','set.pC',{n:1})+
@@ -1192,6 +1192,38 @@ function backup(){toast('Menyiapkan cadangan…');DB.keys().then(function(ks){va
  var b=new Blob([JSON.stringify({app:'raporin',v:2,t:new Date().toISOString(),data:D,img:im})],{type:'application/json'});ArtuXL.save(b,'Cadangan-Raporin-'+dstamp()+'.json');bakBar();toast('Cadangan diunduh. Simpan file .json itu di tempat aman (mis. Documents atau flashdisk).',4500);if(D.ui.tab==='mulai')rerender()})}
 function restore(){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var j=JSON.parse(fr.result);if(!j||!j.data||!j.data.kelas)throw 0}catch(e){return ArtuXL.fail('File ini bukan cadangan Raporin.')}
   confirmX('Pulihkan cadangan?','Data sekarang akan diganti isi cadangan tanggal '+esc(String(j.t||'').slice(0,10))+' ('+j.data.kelas.length+' kelas).','Pulihkan',function(){DB.keys().then(function(ks){return Promise.all(ks.filter(function(k){return String(k).indexOf('img:')===0}).map(function(k){return DB.del(k)}))}).then(function(){IMG={};D=fixData(j.data);for(var k in(j.img||{}))imgSet(k,j.img[k]);_dirty=true;saveNow();go('mulai');toast('Cadangan dipulihkan')})})};fr.readAsText(f)};i.click()}
+
+/* ---- periode: nilai, absen, catatan disimpan terpisah per semester (v12) ---- */
+var _perTa=null;
+function perKey(ta,smt){return String(ta||'').trim()+'|'+(String(smt)==='2'?'2':'1')}
+function perCur(){return perKey(D.sek.ta,D.sek.smt)}
+function perName(key){var p=String(key).split('|');return 'Semester '+p[1]+(p[0]?' · '+p[0]:' (tahun pelajaran belum diisi)')}
+function perNext(){var ta=String(D.sek.ta||'').trim();if(String(D.sek.smt)!=='2')return{ta:ta,smt:'2'};var m=ta.match(/^(\d{4})\s*\/\s*(\d{4})$/);return{ta:m?(+m[1]+1)+'/'+(+m[2]+1):'',smt:'1'}}
+function perSnap(){var kk={};D.kelas.forEach(function(k){kk[k.id]={kok:k.kok,prest:k.prest}});return{nl:D.nl,x:D.x,kk:kk,tgl:D.sek.tgl||'',t:Date.now()}}
+function perFresh(){var nl={};for(var key in D.nl){var o=JSON.parse(JSON.stringify(D.nl[key]));o.v={};o.na={};o.ds={};o.dk={};o.kt=null;nl[key]=o}
+ var kk={};D.kelas.forEach(function(k){kk[k.id]={kok:{tema:'',dim:((k.kok&&k.kok.dim)||[0,4,5]).slice()},prest:[]}});return{nl:nl,x:{},kk:kk,tgl:''}}
+function perLoad(s){D.nl=s.nl||{};D.x=s.x||{};D.kelas.forEach(function(k){var q=(s.kk||{})[k.id];if(q){k.kok=q.kok||{tema:'',dim:[0,4,5]};k.prest=q.prest||[]}else{k.kok={tema:'',dim:((k.kok&&k.kok.dim)||[0,4,5]).slice()};k.prest=[]}});D.sek.tgl=s.tgl||''}
+function perSwitch(ta,smt){ta=String(ta||'').trim();var cur=perCur(),to=perKey(ta,smt);if(cur===to)return false;if(!D.sem)D.sem={};
+ var arc=D.sem[to],nxt=arc||perFresh(),snap=perSnap();D.sem[cur]=snap;if(arc)delete D.sem[to];
+ perLoad(nxt);D.sek.ta=ta;D.sek.smt=String(smt)==='2'?'2':'1';_perTa=ta;save();return true}
+function perGo(ta,smt,fresh){var to=perKey(ta,smt);if(!D.sem)D.sem={};
+ if(D.sem[to]){perSwitch(ta,smt);toast(perName(to)+' dibuka. Data semester sebelumnya tersimpan.',3500);rerender();return}
+ if(fresh===false){return}
+ var cur=perCur();
+ ask({title:'Mulai '+perName(to)+'?',html:'<p>Nilai, absen, catatan, dan kokurikuler <b>'+esc(perName(cur))+'</b> disimpan utuh dan bisa dibuka lagi kapan saja (daftar ada di menu Sekolah). '+esc(perName(to))+' dimulai dengan siswa, mapel, TP, dan pengaturan yang sama, tetapi nilai, absen, dan catatannya masih <b>kosong</b>.</p><p class="hint">Disarankan tekan Cadangkan ke file (menu Mulai) dulu. '+(String(smt)==='1'&&String(D.sek.smt)==='2'?'Bila siswa naik kelas, ubah nama dan tingkat kelas di menu Kelas & Siswa setelah ini; rapor tahun lama yang dicetak ulang akan memakai nama kelas terbaru.':'')+'</p>',btns:[{t:'Batal',fn:function(){rerender()}},{t:'Mulai '+perName(to).split(' · ')[0],cls:'ag-next',fn:function(){perSwitch(ta,smt);toast(perName(to)+' dimulai. '+perName(cur)+' tersimpan utuh.',4500);rerender()}}]})}
+function perSelFld(){return'<div><label>Semester</label><select id="perSel"><option value="1"'+(String(D.sek.smt)==='2'?'':' selected')+'>1 (Ganjil)</option><option value="2"'+(String(D.sek.smt)==='2'?' selected':'')+'>2 (Genap)</option></select></div>'}
+function perCard(){var cur=perCur(),ks=Object.keys(D.sem||{}).sort().reverse(),nx=perNext(),ex=!!(D.sem&&D.sem[perKey(nx.ta,nx.smt)]);
+ var h='<h2>Semester & tahun pelajaran</h2><p class="sub">Nilai, absen, catatan, dan kokurikuler disimpan <b>terpisah tiap semester</b>, jadi data Semester 1 tidak hilang saat Anda pindah ke Semester 2. Daftar siswa, mapel, TP, dan pengaturan dipakai bersama.</p><p style="margin:6px 0 10px">Sedang dibuka: <b>'+esc(perName(cur))+'</b></p><div class="row"><button class="n" id="perNew">'+(ex?'Buka '+esc(perName(perKey(nx.ta,nx.smt))):(nx.smt==='2'?'Mulai Semester 2':'Mulai tahun pelajaran baru (Semester 1)'))+'</button></div>';
+ if(ks.length){h+='<h3>Semester lain yang tersimpan</h3><div class="tw" style="max-height:none"><table class="t"><tr><th>Periode</th><th></th></tr>'+ks.map(function(k){return'<tr><td class="l"><b>'+esc(perName(k))+'</b></td><td><button class="s g" data-per="'+esc(k)+'">Buka</button> <button class="s g" data-perdel="'+esc(k)+'">Hapus</button></td></tr>'}).join('')+'</table></div><p class="hint">Untuk mencetak rapor semester lama, tekan Buka, lalu cetak dari menu Cetak Rapor. Tekan Buka pada semester terbaru untuk kembali.</p>'}
+ else h+='<p class="hint">Belum ada semester lain. Saat Anda menekan tombol di atas, data semester ini otomatis disimpan utuh.</p>';return h}
+function perBind(c){c.onclick=function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.id==='perNew'){var nx=perNext();perGo(nx.ta,nx.smt)}
+ else if(b.dataset.per!=null){var p=b.dataset.per.split('|');perGo(p[0],p[1])}
+ else if(b.dataset.perdel!=null){var kd=b.dataset.perdel;confirmX('Hapus '+esc(perName(kd))+'?','Nilai, absen, dan catatan semester itu akan hilang permanen dari aplikasi. Pastikan sudah Cadangkan.','Hapus',function(){delete D.sem[kd];save();rerender()})}}}
+(function(){var o=R.sekolah;R.sekolah=function(el){o(el);_perTa=D.sek.ta;var c=document.createElement('div');c.className='card';c.id='cPer';c.innerHTML=perCard();el.insertBefore(c,el.firstChild);perBind(c)}})();
+document.addEventListener('change',function(e){var t=e.target;if(!t)return;
+ if(t.id==='perSel'){perGo(D.sek.ta,t.value)}
+ else if(t.dataset&&t.dataset.b==='sek.ta'){var key=perKey(D.sek.ta,D.sek.smt);if(D.sem&&D.sem[key]){D.sek.ta=_perTa;t.value=_perTa==null?'':_perTa;toast('Tahun pelajaran itu sudah punya data tersimpan. Pakai tombol Buka di daftar.',4000)}else _perTa=D.sek.ta}});
 function fixData(d){var b=blank();(function fill(t,s){for(var k in s){if(t[k]==null)t[k]=s[k];else if(typeof s[k]==='object'&&!Array.isArray(s[k])&&typeof t[k]==='object')fill(t[k],s[k])}})(d,b);return d}
 /* ---- contoh ---- */
 function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}

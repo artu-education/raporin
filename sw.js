@@ -1,5 +1,5 @@
 /* Service worker Raporin (ARTU): simpan aplikasi di perangkat agar jalan offline. Data nilai ada di IndexedDB, tidak disentuh di sini. */
-const V='raporin-v12';
+const V='raporin-v13';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x.indexOf('raporin-v')===0).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
