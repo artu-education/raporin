@@ -535,10 +535,10 @@ function blank(){return{v:2,
  mapel:[],kelas:[],nl:{},x:{},ui:{tab:'mulai',k:'',m:''},bak:0}}
 var D=blank(),IMG={},URLS={};
 /* ---- penyimpanan: IndexedDB (cadangan localStorage) ---- */
-var DB={db:null,ok:false,
+var DB={db:null,ok:false,reopen:function(){var s=this;try{s.db&&s.db.close()}catch(e){}s.ok=false;s.db=null;return s.open()},
  open:function(){var s=this;return new Promise(function(res){try{if(!window.indexedDB)return res();var r=indexedDB.open('artu_rapor',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){s.db=r.result;s.ok=true;res()};r.onerror=function(){res()};r.onblocked=function(){res()}}catch(e){res()}})},
  get:function(k){var s=this;if(!s.ok){try{var v=localStorage.getItem('ar:'+k);return Promise.resolve(v?JSON.parse(v):null)}catch(e){return Promise.resolve(null)}}
-  return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result==null?null:q.result)};q.onerror=function(){res(null)}}catch(e){res(null)}})},
+  return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result==null?null:q.result)};q.onerror=function(){RF=RF||k==='data';res(null)}}catch(e){RF=RF||k==='data';res(null)}})},
  set:function(k,v){var s=this;if(!s.ok){try{localStorage.setItem('ar:'+k,JSON.stringify(v));return Promise.resolve()}catch(e){return Promise.reject(e)}}
   return new Promise(function(res,rej){try{var tx=s.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error)}}catch(e){rej(e)}})},
  del:function(k){var s=this;if(!s.ok){try{localStorage.removeItem('ar:'+k)}catch(e){}return Promise.resolve()}
@@ -546,8 +546,8 @@ var DB={db:null,ok:false,
  keys:function(){var s=this;if(!s.ok){var a=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('ar:')===0)a.push(k.slice(3))}}catch(e){}return Promise.resolve(a)}
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
-var _svT=null,_dirty=false;
-var APPV='10',APPD='9 Des 2026';
+var _svT=null,_dirty=false,_rev=0,_lock=false,RF=false,_bc=null;
+var APPV='11',APPD='9 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -561,9 +561,9 @@ function stgCheck(){/* uji nyata: tulis, baca ulang, dan minta penyimpanan perma
  if(location.protocol==='content:'||location.origin==='null'){STG.warn='Halaman dibuka dengan cara yang membuat browser menolak penyimpanan (bukan dari file biasa atau link web).'}
  return DB.set('probe',tok).then(function(){return DB.get('probe')}).then(function(v){if(v!==tok){STG.ok=false;STG.warn='Browser tidak mengingat data yang ditulis (kemungkinan mode InPrivate, atau pengaturan hapus data saat keluar).'}},function(){STG.ok=false;STG.warn='Browser memblokir penyimpanan data (mungkin mode InPrivate, atau penyimpanan dimatikan).'})}
 function save(){_dirty=true;setSt('menyimpan…');clearTimeout(_svT);_svT=setTimeout(saveNow,700)}
-function saveNow(){clearTimeout(_svT);if(!_dirty)return;_dirty=false;
+function saveNow(){clearTimeout(_svT);if(!_dirty||_lock)return Promise.resolve();_dirty=false;return DB.get('data').then(function(cur){var cr=cur&&cur._rev||0;if(cr>_rev){_dirty=true;lockBar('Data diubah di jendela atau tab lain. Perubahan di jendela ini belum disimpan agar data di sana tidak tertimpa.');return Promise.reject('konflik')}D._rev=_rev=Math.max(cr,_rev)+1;return dbSave(D)}).then(function(){if(!STG.verified&&!STG.mirror){STG.verified=true;return DB.get('data').then(function(v){if(!v||!v.kelas&&D.kelas.length)throw new Error('baca ulang gagal')})}}).then(function(){STG.fail=false;var fb=document.getElementById('failBar');if(fb)fb.remove();setSt('tersimpan ✓ '+jam());bakBar();try{_bc&&_bc.postMessage(1)}catch(e){}},function(e){if(e==='konflik')return;_dirty=true;STG.fail=true;setSt('GAGAL simpan',1);failBar()})} function saveNowLama(){
  DB.set('data',D).then(function(){if(!STG.verified){STG.verified=true;return DB.get('data').then(function(v){if(!v||!v.kelas&&D.kelas.length)throw new Error('baca ulang gagal')})}}).then(function(){setSt('tersimpan ✓ '+jam());bakBar()},function(e){_dirty=true;setSt('GAGAL simpan',1);toast('Penyimpanan perangkat penuh atau diblokir. Segera tekan Cadangkan di menu Mulai.',5000)})}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveNow()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveNow()});function dbSave(v){return DB.set('data',v).catch(function(){return DB.reopen().then(function(){return DB.set('data',v)})}).catch(function(e){try{localStorage.setItem(KEY,JSON.stringify(v));STG.mirror=1}catch(x){throw e}})} function topBar(id,html,col){var b=document.getElementById(id);if(!b){b=document.createElement('div');b.id=id;b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2000;background:'+col+';color:#fff;padding:12px 14px;font-size:14px;line-height:1.45;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.3)';document.body.appendChild(b)}b.innerHTML=html;return b} function failBar(){var b=topBar('failBar','<span style="flex:1;min-width:240px">Penyimpanan di browser ini <b>TIDAK bekerja</b>, jadi data hanya ada di layar dan hilang bila halaman ditutup. Penyebab paling umum: jendela <b>Privat/Samaran/Guest</b>, atau browser memblokir data situs. Coba: (1) buka Raporin di jendela biasa (bukan Privat) atau pakai Chrome; (2) izinkan data situs untuk artu-education.github.io lewat ikon di kolom alamat; (3) sementara, tekan <b>Cadangkan ke file</b> setelah selesai mengisi, dan buka lagi lewat <b>Pulihkan</b>.</span><button id="fbBk" style="padding:8px 12px;border-radius:8px;border:0;font-weight:700">Cadangkan ke file</button>','#B3261E');document.getElementById('fbBk').onclick=function(){try{backup()}catch(e){}}} window.addEventListener('beforeunload',function(e){if(STG.fail||(_dirty&&!_lock)){e.preventDefault();e.returnValue='Data belum tersimpan.';return e.returnValue}});function lockBar(m,solo){_lock=true;setSt('JANGAN ISI DULU',1);var b=topBar('lockBar','<span style="flex:1;min-width:220px">'+m+'</span>'+(solo?'':'<button id="lkBk" style="padding:8px 12px;border-radius:8px;border:0;font-weight:700">Simpan salinan jendela ini</button>')+'<button id="lkRl" style="padding:8px 12px;border-radius:8px;border:0;font-weight:700">Muat ulang data</button>','#B3261E');document.getElementById('lkRl').onclick=function(){location.reload()};var k=document.getElementById('lkBk');if(k)k.onclick=function(){try{backup()}catch(e){}}} function chkRev(go){if(_lock)return;DB.get('data').then(function(c){var cr=c&&c._rev||0;if(cr>_rev){if(_dirty)lockBar('Data diubah di jendela atau tab lain. Perubahan di jendela ini belum disimpan agar data di sana tidak tertimpa.');else if(go){try{toast('Data diperbarui dari jendela lain, memuat ulang…',2500)}catch(e){}setTimeout(function(){location.reload()},900)}}})} document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chkRev(true)});window.addEventListener('focus',function(){chkRev(true)});try{_bc=new BroadcastChannel('artu_rapor_rev');_bc.onmessage=function(){chkRev(false)}}catch(e){}
 window.addEventListener('pagehide',saveNow);
 /* gambar (logo, ttd, stempel, foto) disimpan per kunci terpisah */
 function imgSet(k,data){if(data){IMG[k]=data;DB.set('img:'+k,data)}else{delete IMG[k];DB.del('img:'+k)}if(URLS[k]){URL.revokeObjectURL(URLS[k]);delete URLS[k]}}
@@ -1306,7 +1306,7 @@ var INSTALL_EVT=null;
   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)bar(w)})});
   setInterval(function(){reg.update().catch(function(){})},600000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){})})}).catch(function(){});
- var done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(done||!hadCtl)return;done=true;try{saveNow()}catch(e){}try{toast('Memperbarui ke versi baru… data Anda aman',3000)}catch(e){}setTimeout(function(){location.reload()},900)})})();
+ var done=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(done||!hadCtl)return;done=true;var pr;try{pr=saveNow()}catch(e){}try{toast('Memperbarui ke versi baru… data Anda aman',3000)}catch(e){}Promise.resolve(pr).catch(function(){}).then(function(){setTimeout(function(){location.reload()},900)})})})();
 (function(){var t=$('#verTxt');if(t)t.innerHTML='<b>Raporin versi '+APPV+'</b> ('+APPD+')';var fb=$('#verForce');if(fb)fb.onclick=function(e){e.preventDefault();muatBersih()};var vb=$('#verBadge');if(vb)vb.textContent='v'+APPV;var a=$('#verChk');if(!a)return;
  a.onclick=function(e){e.preventDefault();if(!('serviceWorker' in navigator)||(location.protocol!=='https:'&&location.hostname!=='localhost'))return toast('Ini file offline versi '+APPV+'. Versi web otomatis memberi tahu kalau ada pembaruan.',4500);
   toast('Memeriksa pembaruan…');navigator.serviceWorker.getRegistration().then(function(r){if(!r)return toast('Belum terdaftar. Muat ulang halaman lalu coba lagi.');return r.update().then(function(){setTimeout(function(){if(!$('#upd'))toast('Sudah versi terbaru (v'+APPV+', '+APPD+')',3500)},3000)})},function(){toast('Gagal memeriksa. Cek koneksi internet.')})}})();
@@ -1337,8 +1337,8 @@ function tutShow(){var s=TUT[TI];if(D.ui.tab!==s.p)go(s.p);
  setTimeout(tutPos,60)}
 /* ===== Mulai ===== */
 function init(){DB.open().then(function(){return stgCheck()}).then(function(){return DB.get('data')}).then(function(d){
- if(!d){try{var ls=localStorage.getItem(KEY);if(ls)d=JSON.parse(ls)}catch(e){}}
- if(d&&d.kelas)D=fixData(d);return loadImgs()}).then(function(){navInit();go(D.ui.tab||'mulai',true);setSt(DB.ok?'tersimpan ✓':'mode localStorage');bakBar();setTimeout(function(){tutor()},400)}).catch(function(e){navInit();go('mulai');toast('Gagal memuat data: '+e.message,5000)})}
+ try{var ls=JSON.parse(localStorage.getItem(KEY));if(ls&&ls.kelas&&(!d||(ls._rev||0)>(d._rev||0)))d=ls}catch(e){}
+ _rev=d&&d._rev||0;if(RF)setTimeout(function(){lockBar('Data tersimpan tidak bisa dibaca saat membuka (browser sedang bermasalah). Tidak ada yang diubah. Tutup lalu buka lagi Raporin.',1)},700);if(d&&d.kelas)D=fixData(d);return loadImgs()}).then(function(){navInit();go(D.ui.tab||'mulai',true);setSt(DB.ok?'tersimpan ✓':'mode localStorage');bakBar();setTimeout(function(){tutor()},400)}).catch(function(e){navInit();go('mulai');toast('Gagal memuat data: '+e.message,5000)})}
 $('#saveSt').onclick=function(){backup()};
 init();
 
