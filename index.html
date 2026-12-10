@@ -528,7 +528,7 @@ function debounce(fn,ms){var t;return function(){var a=arguments,s=this;clearTim
 
 var KEY='artu_rapor_v2';
 function blank(){return{v:2,
- sek:{nama:'',npsn:'',nss:'',alamat:'',kel:'',kec:'',kab:'',prov:'',kodepos:'',telp:'',email:'',web:'',kemen:'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH',jnm:'',kop1:'',kop2:'',kepsek:'',nipKs:'',jenjang:'SD',ta:'',smt:'1',tempat:'',tgl:'',judul:'LAPORAN HASIL BELAJAR'},
+ sek:{nama:'',npsn:'',nss:'',alamat:'',kel:'',kec:'',kab:'',prov:'',kodepos:'',telp:'',email:'',web:'',kemen:'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH',cvLogo:'dua',jnm:'',kop1:'',kop2:'',kepsek:'',nipKs:'',jenjang:'SD',ta:'',smt:'1',tempat:'',tgl:'',judul:'LAPORAN HASIL BELAJAR'},
  set:{kktp:75,pA:90,pB:80,pC:70,mode:'km',sapa:'A',nTP:1,lowAlways:true,bank:true,agamaNama:true,bulat:true,
   t:{SB:'{S} menunjukkan penguasaan yang sangat baik dalam {TP}.',B:'{S} menunjukkan penguasaan yang baik dalam {TP}.',C:'{S} cukup mampu {TP}, namun masih perlu latihan.',PB:'{S} perlu bimbingan dalam {TP}.',L:'{S} perlu meningkatkan kemampuan dalam {TP}.'},
   r:{model:'resmi',kertas:'A4',kop:true,sampul:false,identitas:false,foto:true,pred:false,kok:true,ekskul:true,hadir:true,catatan:true,tanggapan:true,keputusan:true,lulus:true,sikap:false,prestasi:false,kaih:false,ttdOrtu:true,ttdKs:true,stempel:true,nis:true,footer:true,idSek:true,pindah:true,kokJudul:'Kokurikuler'}},
@@ -547,7 +547,7 @@ var DB={db:null,ok:false,reopen:function(){var s=this;try{s.db&&s.db.close()}cat
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
 var _svT=null,_dirty=false,_rev=0,_lock=false,RF=false,_bc=null;
-var APPV='12',APPD='9 Des 2026';
+var APPV='13',APPD='10 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -722,7 +722,7 @@ R.mulai=function(el){var nS=0,nN=0;D.kelas.forEach(function(k){nS+=k.sw.length})
 R.sekolah=function(el){var J=Object.keys(PRESET);
  el.innerHTML='<div class="card"><h2>Identitas sekolah</h2><p class="sub">Muncul di kop dan identitas rapor. Kosongkan yang tidak perlu.</p><div class="grid g2">'+
  fld('Jenjang','sek.jenjang',{opts:J.map(function(j){return[j,j]})})+fld('Nama sekolah','sek.nama',{ph:'SD Negeri 1 Contoh'})+fld('NPSN','sek.npsn')+fld('NIS/NSS/NDS (opsional)','sek.nss')+fld('Alamat','sek.alamat',{ph:'Jl. Pendidikan No. 1'})+fld('Desa/Kelurahan','sek.kel')+fld('Kecamatan','sek.kec')+fld('Kabupaten/Kota','sek.kab')+fld('Provinsi','sek.prov')+fld('Kode pos','sek.kodepos')+fld('Telepon','sek.telp')+fld('E-mail','sek.email')+fld('Website','sek.web',{ph:'https://'})+'</div>'+
- '<h3>Sampul & halaman depan rapor</h3><p class="hint" style="margin-top:0">Sampul, Identitas Sekolah, dan Identitas Peserta Didik mengikuti tata letak "Pelengkap Rapor" e-Rapor. Logo kiri (pemda) tampil di atas, logo sekolah di tengah.</p><div class="grid g2">'+fld('Judul jenjang di sampul (kosong = otomatis)','sek.jnm',{ph:'SEKOLAH DASAR'})+fld('Tulisan bawah sampul','sek.kemen',{ph:'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'})+'</div>'+
+ '<h3>Sampul & halaman depan rapor</h3><p class="hint" style="margin-top:0">Sampul, Identitas Sekolah, dan Identitas Peserta Didik mengikuti tata letak "Pelengkap Rapor" e-Rapor. Logo kiri (pemda) tampil di atas, logo sekolah di tengah. Kop halaman isi tetap memakai kedua logo.</p><div class="grid g2">'+fld('Logo di sampul','sek.cvLogo',{opts:[['dua','2 logo (kiri dan kanan)'],['1','Hanya logo 1 (kiri)'],['2','Hanya logo 2 (kanan)']]})+fld('Judul jenjang di sampul (kosong = otomatis)','sek.jnm',{ph:'SEKOLAH DASAR'})+fld('Tulisan bawah sampul','sek.kemen',{ph:'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'})+'</div>'+
  '<h3>Kop rapor</h3><div class="grid g2">'+fld('Baris 1 kop','sek.kop1',{ph:'PEMERINTAH KABUPATEN CONTOH'})+fld('Baris 2 kop','sek.kop2',{ph:'DINAS PENDIDIKAN'})+fld('Judul rapor','sek.judul')+'</div>'+
  '<h3>Semester & penandatangan</h3><div class="grid g2">'+fld('Tahun pelajaran','sek.ta',{ph:'2026/2027'})+perSelFld()+fld('Tempat titimangsa','sek.tempat',{ph:'Palangka Raya'})+fld('Tanggal rapor','sek.tgl',{type:'date'})+fld('Nama kepala sekolah','sek.kepsek')+fld('NIP kepala sekolah','sek.nipKs')+'</div></div>'+
  '<div class="card" id="cImg"><h2>Logo, tanda tangan, stempel</h2><p class="sub">Foto tanda tangan di kertas putih: latar putih dihapus otomatis supaya rapi.</p><div class="grid g2">'+
@@ -1055,6 +1055,7 @@ function terbilang(n){return['nol','satu','dua','tiga','empat','lima','enam','tu
 function jnTitle(){var S=D.sek;return(S.jnm||JNAMA[S.jenjang]||'').toUpperCase()}
 function ttlText(s){if(s.tmp||s.tgl)return[s.tmp,tglID(s.tgl)].filter(Boolean).join(', ');return s.ttl||''}
 function rapCover(k,s){var S=D.sek,L=IMG.logoL?'<img src="'+imgURL('logoL')+'">':'<div class="fc-sp"></div>',R=IMG.logoR?'<img src="'+imgURL('logoR')+'">':'<div class="fc-sp"></div>';
+ if(S.cvLogo==='1')R='';else if(S.cvLogo==='2'){L=R;R=''}
  var kem=S.kemen==null?'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH':S.kemen;
  return'<div class="'+cls()+' fc-page"><div class="fc">'+L+'<div class="fc-j">'+esc(jnTitle())+'<br>( '+esc(S.jenjang)+' )</div>'+R+
  '<div class="fc-l">Nama Peserta Didik</div><div class="fc-b">'+esc(s.n)+'</div><div class="fc-l" style="margin-top:9mm">NISN / NIS</div><div class="fc-b fc-b2">'+esc(s.nisn||'-')+' / '+esc(s.nis||'-')+'</div>'+
