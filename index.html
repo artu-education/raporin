@@ -376,22 +376,24 @@ function col(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+
 function makeXlsx(sheets){
  var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map(function(s,i){return'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'</Types>';
  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
- var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return'<sheet name="'+xe(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>';
+ var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return'<sheet name="'+xe(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><calcPr fullCalcOnLoad="1"/></workbook>';
  var wr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
- var st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF44557A"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1426"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBF1E6"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ var st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF44557A"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1426"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBF1E6"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyProtection="1"><protection locked="0"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment horizontal="center" vertical="center" wrapText="1"/><protection locked="0"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyProtection="1"><protection locked="0"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment vertical="top" wrapText="1"/><protection locked="0"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  var files=[['[Content_Types].xml',ct],['_rels/.rels',rels],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wr],['xl/styles.xml',st]];
  sheets.forEach(function(s,i){
   var hd=s.head==null?1:s.head,x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
   var fz=s.freeze||hd;if(fz&&!s.note)x+='<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+fz+'" topLeftCell="A'+(fz+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
-  if(s.widths)x+='<cols>'+s.widths.map(function(w,j){return'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols>';
+  if(s.widths)x+='<cols>'+s.widths.map(function(w,j){return'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"'+(s.colSt&&s.colSt[j]!=null?' style="'+s.colSt[j]+'"':'')+(s.hide&&s.hide[j]?' hidden="1"':'')+'/>'}).join('')+'</cols>';
   x+='<sheetData>';
   s.rows.forEach(function(r,ri){x+='<row r="'+(ri+1)+'"'+(ri<hd&&!s.note?' ht="30" customHeight="1"':'')+'>';
    r.forEach(function(v,ci){if(v===null||v===undefined||v==='')return;var ref=col(ci)+(ri+1);
     var sty=s.note?3:(ri<hd||(s.hr&&s.hr.indexOf(ri)>=0)?1:(s.textCols&&s.textCols.indexOf(ci)>=0?2:0));
+    if(s.prot&&!(s.locked&&s.locked(ri,ci)))sty+=4;
+    if(typeof v==='object'){x+='<c r="'+ref+'" s="'+(sty>=4?sty:8)+'"><f>'+xe(v.f.replace(/^=/,''))+'</f></c>';return}
     if(typeof v==='number')x+='<c r="'+ref+'"'+(sty?' s="'+sty+'"':'')+'><v>'+v+'</v></c>';
     else x+='<c r="'+ref+'" t="inlineStr"'+(sty?' s="'+sty+'"':'')+'><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});
    x+='</row>'});
-  x+='</sheetData></worksheet>';files.push(['xl/worksheets/sheet'+(i+1)+'.xml',x])});
+  x+='</sheetData>'+(s.prot?'<sheetProtection sheet="1" objects="1" scenarios="1" formatCells="0" formatColumns="0" formatRows="0" insertColumns="0" insertRows="0" deleteColumns="0" deleteRows="0" sort="0" autoFilter="0"/>':'')+'</worksheet>';files.push(['xl/worksheets/sheet'+(i+1)+'.xml',x])});
  return zip(files.map(function(f){return{name:f[0],data:enc.encode(f[1])}}))}
 function inflate(u8){return __inflateRaw(u8)}
 function unzip(buf){/* returns Promise<{name:Uint8Array}> */
@@ -551,7 +553,7 @@ var DB={db:null,ok:false,reopen:function(){var s=this;try{s.db&&s.db.close()}cat
   return new Promise(function(res){try{var q=s.db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}}catch(e){res([])}})}
 };
 var _svT=null,_dirty=false,_rev=0,_lock=false,RF=false,_bc=null;
-var APPV='18',APPD='16 Des 2026';
+var APPV='19',APPD='17 Des 2026';
 var STG={ok:true,warn:'',verified:false};
 function jam(){var d=new Date();return('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
 function setSt(t,err){var e=$('#saveSt');e.textContent=t;e.classList.toggle('err',!!err)}
@@ -1276,18 +1278,61 @@ function gItems(k){var a=[];k.mp.forEach(function(mid){var m=M(mid);if(!m)return
  if(m.ag)agList(k).forEach(function(g){var n=k.sw.filter(function(s){return agG(s.ag)===g}).length;if(n)a.push({m:m,g:g,nm:mpNamaG(m,g),n:n})});
  else a.push({m:m,g:'',nm:m.n,n:k.sw.length})});return a}
 function gFile(s){return String(s).replace(/Pendidikan Agama (\w+) dan Budi Pekerti/,'Agama-$1').replace(/[^\w-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
+function gCol(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
 function gSheet(k,it,used){var m=it.m,g=it.g,o=NLG(k.id,m.id,g),c=o.kom,GV=grpView(k,m,g),sws=GV.k.sw;
- var nT=c.T?Math.min(40,Math.max(o.tp.length,GNT||8)):0,nF=c.F||0,nP=c.P||0,i;
+ var nT=c.T?Math.min(40,Math.max(o.tp.length,GNT||8)):0,nF=c.F||0,nP=c.P||0,i,pk=D.set.mode==='pk',ot=o.ot||'r',bb=o.b||{};
+ var en={F:!!c.F,T:!!c.T,S:!!c.S,A:!!c.A,P:!!c.P&&!pk};
  var rows=[['RAPORIN · TEMPLATE NILAI GURU MAPEL'],['Kode (jangan diubah)','RPN|'+k.id+'|'+m.id+'|'+g],['Kelas',k.n],['Mata pelajaran',it.nm],['Nama guru',o.g||''],['NIP',o.nip||''],['KKTP',kktpOf(o)],[]];
- if(nT){rows.push(['TUJUAN PEMBELAJARAN','Tulis satu TP per baris, diawali kata kerja (mis. "menjelaskan rukun iman"). Baris kosong diabaikan.']);
-  for(i=0;i<nT;i++)rows.push(['TP'+(i+1),o.tp[i]||'']);rows.push([])}
- var hd=['No','NISN','NIS','Nama'];for(i=0;i<nF;i++)hd.push('F'+(i+1));for(i=0;i<nT;i++)hd.push('TP'+(i+1));if(c.S)hd.push('STS');hd.push('SAS');for(i=0;i<nP;i++)hd.push('P'+(i+1));hd.push('Nilai akhir langsung','Deskripsi (kosongkan = otomatis)');
- var hr=rows.length;rows.push(hd);
- sws.forEach(function(s,ri){var v=o.v[s.id]||{},r=[ri+1,s.nisn||'',s.nis||'',s.n];
+ /* blok pengaturan hitung nilai akhir (terkunci) */
+ var pStart=rows.length,pr={};
+ rows.push(['HITUNG NILAI AKHIR','Dari pengaturan Raporin saat file ini diunduh (terkunci). Kolom "Nilai rapor (otomatis)" di tabel memakai angka ini.']);
+ rows.push(['Cara olah TP',!c.T?'-':ot==='p'?'Persentase TP tercapai (TP dengan nilai ≥ KKTP)':ot==='b'?'Pembobotan per TP (bobot di kolom C daftar TP)':'Rata-rata semua TP']);
+ [['F','Bobot F'],['T','Bobot TP'],['S','Bobot STS'],['A','Bobot SAS'],['P','Bobot P']].forEach(function(q){var key=q[0];pr[key]=rows.length+1;
+  rows.push([q[1],en[key]?(+bb[key]>0?+bb[key]:0):(key==='P'&&c.P&&pk?'tidak masuk nilai akhir (mode P/K)':'tidak dipakai')])});
+ rows.push(['Pembulatan',D.set.bulat?'Bilangan bulat':'1 desimal']);
+ var kt=o.kt;rows.push(['Katrol nilai',kt&&kt.m&&(kt.m==='poin'||kt.m==='faktor'||kt.m==='akar'||kt.m==='bawah')?'Aktif ('+kt.m+')':'Tidak ada']);
+ var pEnd=rows.length-1;rows.push([]);
+ var tpA=-1,tpB=-1;
+ if(nT){rows.push(['TUJUAN PEMBELAJARAN','Tulis satu TP per baris, diawali kata kerja (mis. "menjelaskan rukun iman"). Baris kosong diabaikan.',ot==='b'?'Bobot':'']);tpA=rows.length+1;
+  for(i=0;i<nT;i++){var tw=+(o.tb||[])[i];rows.push(['TP'+(i+1),o.tp[i]||'',ot==='b'?(tw>0?tw:0):''])}
+  tpB=rows.length;rows.push([])}
+ var hd=['No','NISN','NIS','Nama'];for(i=0;i<nF;i++)hd.push('F'+(i+1));for(i=0;i<nT;i++)hd.push('TP'+(i+1));if(c.S)hd.push('STS');hd.push('SAS');for(i=0;i<nP;i++)hd.push('P'+(i+1));
+ var cNR=hd.length,cNA=cNR+1,cDS=cNA+1,cH=cDS+1;
+ hd.push('Nilai rapor (otomatis)','Nilai akhir langsung','Deskripsi (kosongkan = otomatis)','bantu F','bantu TP','bantu STS','bantu SAS','bantu P','bantu hitung','bantu akhir');
+ var hr=rows.length,hrN=hr+1;rows.push(hd);
+ var LC=gCol(cNR-1),HH='$E$'+hrN+':$'+LC+'$'+hrN;
+ var hL={F:gCol(cH),T:gCol(cH+1),S:gCol(cH+2),A:gCol(cH+3),P:gCol(cH+4),R:gCol(cH+5),X:gCol(cH+6)};
+ function fx(rr){var RR='$E'+rr+':$'+LC+rr,OK='--ISNUMBER('+RR+'),--('+RR+'>=0),--('+RR+'<=100)',f={};
+  function pf(p){return'--(LEFT('+HH+','+p.length+')="'+p+'")'}
+  function mean(a){return'IF(SUMPRODUCT('+a+','+OK+')=0,"",SUMPRODUCT('+a+','+OK+','+RR+')/SUMPRODUCT('+a+','+OK+'))'}
+  f.F=en.F?'='+mean(pf('F')):'=""';f.P=en.P?'='+mean(pf('P')):'=""';
+  var sts='--((' +HH+'="STS")+('+HH+'="PTS"))',sas='--((' +HH+'="SAS")+('+HH+'="PAS"))';
+  f.S=en.S?'=IF(SUMPRODUCT('+sts+','+OK+')=0,"",SUMPRODUCT('+sts+','+OK+','+RR+'))':'=""';
+  f.A=en.A?'=IF(SUMPRODUCT('+sas+','+OK+')=0,"",SUMPRODUCT('+sas+','+OK+','+RR+'))':'=""';
+  if(!en.T||tpA<0)f.T='=""';else{var a=pf('TP'),n='SUMPRODUCT('+a+','+OK+')';
+   if(ot==='p')f.T='=IF('+n+'=0,"",SUMPRODUCT('+a+','+OK+',--('+RR+'>=$B$7))/'+n+'*100)';
+   else if(ot==='b'){var W='SUMIF($A$'+tpA+':$A$'+tpB+','+HH+',$C$'+tpA+':$C$'+tpB+')',ws='SUMPRODUCT('+a+','+OK+',--('+W+'>0),'+W+')',sw='SUMPRODUCT('+a+','+OK+',--('+W+'>0),'+W+','+RR+')';
+    f.T='=IF('+n+'=0,"",IF('+ws+'>0,'+sw+'/'+ws+',SUMPRODUCT('+a+','+OK+','+RR+')/'+n+'))'}
+   else f.T='=IF('+n+'=0,"",SUMPRODUCT('+a+','+OK+','+RR+')/'+n+')'}
+  var ks=['F','T','S','A','P'].filter(function(q){return en[q]}),sT=[],wT=[],gs=[];
+  ks.forEach(function(q){var G=hL[q]+rr,W='$B$'+pr[q];gs.push(G);sT.push('IF(AND(ISNUMBER('+G+'),'+W+'>0),'+G+'*'+W+',0)');wT.push('IF(AND(ISNUMBER('+G+'),'+W+'>0),'+W+',0)')});
+  f.R=ks.length?'=IF('+wT.join('+')+'>0,('+sT.join('+')+')/('+wT.join('+')+'),IF(COUNT('+gs.join(',')+')=0,"",SUM('+gs.join(',')+')/COUNT('+gs.join(',')+')))':'=""';
+  var NA=gCol(cNA)+rr;f.X='=IF(AND(ISNUMBER('+NA+'),'+NA+'>=0,'+NA+'<=100),'+NA+','+hL.R+rr+')';
+  var X=hL.X+rr,kx=X,km=kt&&kt.m;
+  if(km==='poin')kx='MIN(100,MAX('+X+','+X+'+'+(+kt.p||0)+'))';
+  else if(km==='faktor')kx='MIN(100,MAX('+X+','+X+'*'+(+kt.p||1)+'))';
+  else if(km==='akar')kx='MIN(100,MAX('+X+',10*SQRT(MAX(0,'+X+'))))';
+  else if(km==='bawah'){var lo=+kt.lo,hi=+kt.hi,p=+kt.p;kx=hi>lo?'MIN(100,MAX('+X+','+p+'+('+X+'-'+lo+')*('+hi+'-'+p+')/('+hi+'-'+lo+')))':'MIN(100,MAX('+X+','+p+'))'}
+  f.N='=IF('+X+'="","",ROUND('+kx+','+(D.set.bulat?0:1)+'))';return f}
+ sws.forEach(function(s,ri){var v=o.v[s.id]||{},r=[ri+1,s.nisn||'',s.nis||'',s.n],f=fx(rows.length+1);
   for(i=0;i<nF;i++)r.push(num((v.f||[])[i]));for(i=0;i<nT;i++)r.push(num((v.t||[])[i]));if(c.S)r.push(num(v.s));r.push(num(v.a));for(i=0;i<nP;i++)r.push(num((v.p||[])[i]));
-  r.push(num(o.na[s.id]),o.ds[s.id]||'');rows.push(r.map(function(x){return x==null?'':x}))});
- var w=[6,14,10,30];for(i=4;i<hd.length-2;i++)w.push(7);w.push(12,70);
- return{name:shName(m.ag?'Agama '+agName(g):(m.s||m.n),used),rows:rows,head:0,hr:[hr],widths:w,textCols:[1,2]}}
+  r=r.map(function(x){return x==null?'':x});
+  r.push({f:f.N},num(o.na[s.id]),o.ds[s.id]||'',{f:f.F},{f:f.T},{f:f.S},{f:f.A},{f:f.P},{f:f.R},{f:f.X});
+  r=r.map(function(x){return x==null?'':x});rows.push(r)});
+ var w=[6,14,10,30];for(i=4;i<cNR;i++)w.push(7);w.push(14,12,70);for(i=0;i<7;i++)w.push(9);
+ var colSt=w.map(function(x,j){return j===cNR||j>=cH?8:4}),hide=w.map(function(x,j){return j>=cH});
+ return{name:shName(m.ag?'Agama '+agName(g):(m.s||m.n),used),rows:rows,head:0,hr:[hr],widths:w,textCols:[1,2],prot:true,colSt:colSt,hide:hide,
+  locked:function(ri,ci){if(ri>=pStart&&ri<=pEnd)return true;if(tpA>0&&ci===2&&ri>=tpA-2&&ri<=tpB-1)return true;if(ri>=hr&&(ci===cNR||ci>=cH))return true;return false}}}
 function gPetunjuk(k,used){return{name:shName('Petunjuk',used),note:true,head:0,widths:[120],rows:[['TEMPLATE NILAI GURU MAPEL · Raporin (ARTU) · Kelas '+k.n],
  ['Untuk guru mapel: isi lembar mapel Anda, simpan, lalu kirim kembali file ini ke wali kelas.'],
  ['1. Cek baris "Nama guru" dan "NIP". Isi KKTP bila berbeda.'],
@@ -1295,7 +1340,8 @@ function gPetunjuk(k,used){return{name:shName('Petunjuk',used),note:true,head:0,
  ['   Butuh TP lebih banyak? Sisipkan kolom baru setelah kolom TP terakhir dengan judul TP9, TP10, dst., lalu tambahkan baris TP9, TP10 di daftar TP. Jumlah TP tidak dibatasi.'],
  ['3. Isi nilai 0-100 di tabel siswa. Kolom yang tidak dipakai biarkan kosong. F = formatif (umpan balik, tidak dihitung ke nilai rapor kecuali wali kelas memberi bobot), STS = tengah semester, SAS = akhir semester, P = praktik.'],
  ['4. Kolom "Deskripsi" boleh dikosongkan: Raporin membuat deskripsi capaian otomatis dari nilai TP. Bila diisi, tulisan Anda yang dipakai di rapor.'],
- ['5. "Nilai akhir langsung" hanya diisi bila nilai akhir sudah dihitung sendiri.'],
+ ['5. "Nilai akhir langsung" hanya diisi bila nilai akhir sudah dihitung sendiri. Kolom "Nilai rapor (otomatis)" menampilkan nilai akhir yang akan dihitung Raporin dari TP, STS/SAS, dan bobot yang sama, jadi bisa dilihat langsung saat mengisi. Kolom itu hanya tampilan: saat diimpor, Raporin selalu menghitung ulang.'],
+ ['   Bobot, cara olah TP, dan pembulatan ada di bagian "HITUNG NILAI AKHIR" dan terkunci (ikut pengaturan Raporin saat file diunduh). Kalau pengaturan di Raporin berubah, unduh ulang template. Untuk menyisip kolom/baris TP atau mengubah sel terkunci: Review > Unprotect Sheet (tanpa kata sandi).'],
  ['Jangan mengubah nama lembar, baris "Kode", judul kolom yang sudah ada, atau menambah/menghapus siswa. Daftar siswa sudah disesuaikan oleh wali kelas (untuk mapel agama, hanya siswa seagama).'],
  ['Wali kelas: buka Raporin → Beranda → Impor dari Excel → pilih file ini. Akan muncul pratinjau sebelum data dimasukkan.']]}}
 function gDownload(k,items,one){var used={},sh=[gPetunjuk(k,used)].concat(items.map(function(it){return gSheet(k,it,used)}));
